@@ -1,0 +1,54 @@
+##
+## This MakeFragment compiles the kernel of the MIT C version of Jackos
+##
+
+## Curr Dir
+DIR					:=	$(KERNEL_DIR)
+
+## Add the current dir to the dirs list
+DIRS				+= 	$(DIR) $(LIB_DIR) $(DIR)/CGA $(DIR)/serial $(DIR)/console
+
+## Kernel Sources
+KERNEL_CSOURCES		:=	$(DIR)/main.c				\
+						$(DIR)/entrypgdir.c			\
+						$(DIR)/CGA/print.c			\
+						$(DIR)/serial/init.c		\
+						$(DIR)/serial/print.c		\
+						$(DIR)/serial/input.c		\
+
+## Include sub Makefiles
+include $(DIR)/mem/Makefrag
+include $(DIR)/console/Makefrag
+include $(LIB_DIR)/Makefrag
+
+## Kernel GAS Sources
+KERNEL_ASOURCES		:=	$(DIR)/entry.S
+
+## Kernel OBJ
+KERNEL_OBJ			:=	$(KERNEL_ASOURCES:.S=.S.o) $(KERNEL_CSOURCES:.c=.c.o)
+KERNEL_OBJ			:=	$(subst $(SRC_DIR), $(OBJ_DIR), $(KERNEL_OBJ))
+
+## Kernel Cflags
+KERNEL_CFLAGS		:= 	$(CFLAGS) -pipe -MD -fno-omit-frame-pointer -gstabs -m32 -DJOS_KERNEL
+
+## Kernel LD Flags
+KERNEL_LD_FLAGS		:=	$(LD_FLAGS) -T $(DIR)/kernel.ld -nostdlib
+
+## Creating the kernel binary
+$(KERNEL_BIN): $(KERNEL_OBJ) $(KCONS_FINAL_OBJ) $(LIB_FINAL_OBJ) $(KMEM_FINAL_OBJ)
+	@echo -e "$(GREEN)Linking $@...$(NC)"
+	echo "LIB_PATH $(LIB_PATH)"
+	$(LD) -o $@ $(KERN_LD_FLAGS) $^ -b binary $(KERNEL_BIN)
+	$(OBJDUMP) -S $@ > $@.asm
+	$(NM) -n $@ > $@.sym
+
+## Compiling the kernel C sources
+$(OBJ_DIR)/$(KERNEL_NAME)/%.c.o: $(KERNEL_DIR)/%.c
+	@echo -e "$(YELLOW)Compiling $@...$(NC)"
+	$(CC) $(KERNEL_CFLAGS) -c $< -o $@
+	$(OBJDUMP) -S $@ > $@.asm
+
+## Compiling the kernel GAS sources
+$(OBJ_DIR)/$(KERNEL_NAME)/%.S.o: $(KERNEL_DIR)/%.S
+	@echo -e "$(YELLOW)Compiling $@...$(NC)"
+	$(CC) $(KERNEL_CFLAGS) -c $< -o $@

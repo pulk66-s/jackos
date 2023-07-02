@@ -1,0 +1,43 @@
+##
+## Compile everything concerning the kernel
+## This Makefile can't be called directly, it must be included by another Makefile
+## it's included by the ../Makefile
+##
+## @author: pulk66-s
+## last update: 2023.09.20
+##
+
+# Include the configuration makefile
+include ../mk/config.mk
+
+# Add the current directory to the build dirs, it's starting from the src/ folder
+KERNEL_FOLDER_NAME	:=	kernel
+BUILD_DIRS			+=	${KERNEL_FOLDER_NAME}
+
+# Add the kernel ELF binary to the binaries to build
+KERNEL_BIN_NAME		:=	kernel.elf
+BINARIES			+=	${KERNEL_BIN_NAME}
+
+# Kernel C Sources
+KERNEL_C_SOURCES	+=	${KERNEL_FOLDER_NAME}/main.c
+
+# Kernel Objects
+KERNEL_OBJS			:=	${addprefix ${BIN_DIR}/, ${KERNEL_C_SOURCES:.c=.c.o}}
+
+# By default it's building the kernel
+all: build_kernel
+
+# Building the kernel binary
+build_kernel: ${KERNEL_BIN_NAME}
+	@echo -e "${GREEN} Building ${PROJECT_NAME} kernel done${NC}"
+
+# Building the kernel binary
+${KERNEL_BIN_NAME}: ${KERNEL_OBJS}
+	@echo -e "${GREEN} Building ${PROJECT_NAME} kernel ${NC}"
+	${LD} ${LDFLAGS} -T kernel/kernel.ld -o ${BIN_DIR}/${KERNEL_BIN_NAME} ${KERNEL_OBJS}
+
+# Building the Kernel sources
+${BIN_DIR}/${KERNEL_FOLDER_NAME}/%.c.o: ${KERNEL_FOLDER_NAME}/%.c
+	pwd
+	@echo -e "${YELLOW} Compiling $< ${NC}"
+	${CC} -c ${CFLAGS} $< -o $@
