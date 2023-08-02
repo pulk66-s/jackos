@@ -1,6 +1,6 @@
 ##
-## This Makefile compile the sources of the MIT C++ version of Jackos
-## The Sources are all the sources code of the MIT C++ version of Jackos
+## This Makefile compile the sources of the MIT C version of Jackos
+## The Sources are all the sources code of the MIT C version of Jackos
 ##
 
 ## Include the configuration file
@@ -14,6 +14,7 @@ KERN_LD_FLAGS	:= $(LD_FLAGS) -T $(KERNEL_LINKER)
 
 ## Include the submakefiles
 include boot/Makefrag
+include kernel/Makefrag
 
 ## All the existing dirs replacing src/ in each line with obj/
 DIRS			:= $(subst $(SRC_DIR),$(OBJ_DIR),$(DIRS))

@@ -1,6 +1,6 @@
 ##
-## This is the Makefile of the MIT C++ version of Jackos
-## MIT C++ version of Jackos is a C++ version of Jackos
+## This is the Makefile of the MIT C version of Jackos
+## MIT C version of Jackos is a C version of Jackos
 ## but it's made learning the MIT 2012 6.828 course
 ##
 

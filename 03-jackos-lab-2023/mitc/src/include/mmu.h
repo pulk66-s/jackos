@@ -1,8 +1,8 @@
-#ifndef __JOS_INCLUDE_MMU_HPP__
-#define __JOS_INCLUDE_MMU_HPP__
+#ifndef __JOS_INCLUDE_MMU_h__
+#define __JOS_INCLUDE_MMU_h__
 
 /*
- * @file mmu.hpp
+ * @file mmu.h
  * @brief Memory management unit
  * @details
  * Memory management unit is responsible for managing the memory of the system.

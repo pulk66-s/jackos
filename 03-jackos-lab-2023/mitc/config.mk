@@ -1,6 +1,6 @@
 ##
-## This is the configuration file for the MIT C++ version of Jackos
-## It holds all the configuration variables of the MIT C++ version of Jackos
+## This is the configuration file for the MIT C version of Jackos
+## It holds all the configuration variables of the MIT C version of Jackos
 ##
 
 ## Global variables
@@ -18,7 +18,7 @@ BOOT_NAME			:= boot
 BOOT_DIR			:= $(SRC_DIR)/$(BOOT_NAME)
 OBJ_DIR				:= $(PROJECT_PWD)/obj
 BIN_FOLDER			:= $(PROJECT_PWD)/bin
-KERNEL_FOLDER		:= $(SRC_DIR)/kernel
+KERNEL_DIR			:= $(SRC_DIR)/kernel
 INCLUDE_FOLDER		:= $(SRC_DIR)/include
 GENERATED_FOLDERS	:= $(OBJ_DIR) \
 					$(BIN_FOLDER) \
@@ -27,22 +27,23 @@ GENERATED_FOLDERS	:= $(OBJ_DIR) \
 KERNEL_IMG			:= $(BIN_FOLDER)/$(OS_NAME).img
 BOOT_BIN_NAME		:= $(BOOT_NAME).bin
 BOOT_BIN			:= $(OBJ_DIR)/$(BOOT_NAME)/$(BOOT_BIN_NAME)
-KERNEL_LINKER		:= $(KERNEL_FOLDER)/kernel.ld
+KERNEL_LINKER		:= $(KERNEL_DIR)/kernel.ld
 
 ## Project Submodules to build
 ## PROJECT_PWD is set in the main Makefile
 SUBMODULES			:= $(PROJECT_PWD)/$(BOOT_DIR)
 
 ## Binaries
-CC					:= $(HOME)/cc/bin/i686-elf-g++
+CC					:= $(HOME)/cc/bin/i686-elf-gcc
 AS					:= $(HOME)/cc/bin/i686-elf-as
 QEMU				:= qemu-system-i386
 LD					:= $(HOME)/cc/bin/i686-elf-ld
 PYTHON				:= python3
 OBJCOPY				:= $(HOME)/cc/bin/i686-elf-objcopy
+OBJDUMP				:= $(HOME)/cc/bin/i686-elf-objdump
 
 ## Flags
-CFLAGS				:= 
+CFLAGS				:= -W -Wall -Wextra -Wno-unused -Wno-format -Werror -nostdinc -O1 -fno-builtin -fno-stack-protector -I$(SRC_DIR)
 ASFLAGS				:=
 QEMU_FLAGS			:= -serial mon:stdio
 LD_FLAGS			:=
