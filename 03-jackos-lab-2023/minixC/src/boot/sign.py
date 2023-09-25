@@ -24,15 +24,14 @@ def main():
     with open(boot_file, "rb") as f:
         boot_data = f.read()
 
-    if len(boot_data) > 510:
-        print("Boot sector is too long")
-        sys.exit(1)
-
     magic_bytes = b'\x55\xAA'
 
-    with open(boot_file, "ab") as f:
-        f.write(b"\x00" * (510 - len(boot_data)))
-        f.write(magic_bytes)
+    first_sector = boot_data[:510]
+    first_sector += magic_bytes
+    boot_data = first_sector + boot_data[512:]
+
+    with open(boot_file, "wb") as f:
+        f.write(boot_data)
 
 if __name__ == "__main__":
     main()
