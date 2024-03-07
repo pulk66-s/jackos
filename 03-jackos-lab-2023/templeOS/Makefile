@@ -16,6 +16,7 @@ KERNEL_SRC		= src/kernel/kernel.c			\
 				src/kernel/display/vga/print.c	\
 				src/kernel/display/vga/tty.c	\
 				src/kernel/idt/idt.c			\
+				src/kernel/fs/fat/fat32/calc.c	\
 				src/lib/mem/memset.c			\
 
 KERNEL_ASM_SRC	= src/kernel/kernel.asm			\
