@@ -7,29 +7,37 @@ DATA_SEG equ gdt_data - gdt_start
 jmp short start
 nop
 
-; FAT16 Header
-OEMIdentifier           db 'PEACHOS '
-BytesPerSector          dw 0x200
-SectorsPerCluster       db 0x80
-ReservedSectors         dw 200
-FATCopies               db 0x02
-RootDirEntries          dw 0x40
-NumSectors              dw 0x00
-MediaType               db 0xF8
-SectorsPerFat           dw 0x100
-SectorsPerTrack         dw 0x20
-NumberOfHeads           dw 0x40
-HiddenSectors           dd 0x00
-SectorsBig              dd 0x773594
-
-; Extended BPB (Dos 4.0)
-DriveNumber             db 0x80
-WinNTBit                db 0x00
-Signature               db 0x29
-VolumeID                dd 0xD105
-VolumeIDString          db 'PEACHOS BOO'
-SystemIDString          db 'FAT16   '
-
+; FAT32 Header
+; refer to this link https://www.cs.fsu.edu/~cop4610t/assignments/project3/spec/fatspec.pdf
+; 'jmp short start' is the BS_jmpBoot
+; BS = related to the boot sector
+; BPB = BIOS Parameter Block (for FAT)
+BS_OEMName      db 'TempleOS'
+BPB_BytsPerSec  dw 0x200
+BPB_SecPerClus  db 0x80
+BPB_RsvdSecCnt  dw 0x20
+BPB_NumFATs     db 0x02
+BPB_RootEntCnt  dw 0x00
+BPB_TotSec16    dw 0x00
+BPB_Media       db 0xF0
+BPB_FATSz16     dw 0x00
+BPB_SecPerTrk   dw 0x00
+BPB_NumHeads    dw 0x00
+BPB_HiddSec     dd 0x00
+BPB_TotSec32    dw 0x400    ; arbitrary value
+BPB_FATSz32     dd 0x80     ; idk what this is
+BPB_ExtFlags    dw 0x00     ; idk what this is
+BPB_FSVer       dw 0x00
+BPB_RootClus    dd 0x02
+BPB_FSInfo      dw 0x01
+BPB_BkBootSec   dw 0x06
+BPB_Reserved    times 12 db 0x00
+BS_DrvNum       db 0x80
+BS_Reserved1    db 0x00
+BS_BootSig      db 0x29
+BS_VolID        dd 0x12345678   ; arbitrary value
+BS_VolLab       db 'TEMPLEOS   '
+BS_FilSysType   db 'FAT32   '
 
 start:
     jmp 0:step2
