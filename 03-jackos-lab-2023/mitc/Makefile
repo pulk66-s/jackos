@@ -38,4 +38,4 @@ re: fclean build
 ## Run the project with qemu
 qemu: build
 	@echo -e "$(GREEN)Running $(OS_NAME) with qemu...$(NC)"
-	$(QEMU) $(QEMU_FLAGS)  -hda $(KERNEL_IMG)
+	$(QEMU) $(QEMU_FLAGS) $(KERNEL_IMG)

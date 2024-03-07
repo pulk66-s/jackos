@@ -1,0 +1,12 @@
+#ifndef __JOS_INC_CONFIG_H__
+#define __JOS_INC_CONFIG_H__
+
+// Heap configuration
+#define JOS_HEAP_ADDR       0x1000000
+#define JOS_HEAP_BLOCK_SIZE 0x1000
+#define JOS_HEAP_NB_BLOCKS  0x1000
+#define JOS_HEAP_SIZE       JOS_HEAP_BLOCK_SIZE * JOS_HEAP_NB_BLOCKS
+#define JOS_HEAP_END        (JOS_HEAP_ADDR + JOS_HEAP_SIZE)
+#define JOS_HEAP_TABLE_ADDR 0x7E00
+
+#endif

@@ -39,7 +39,7 @@ SUBMODULES			:=	$(PROJECT_PWD)/$(BOOT_DIR)
 ## Binaries
 CC					:=	$(HOME)/cc/bin/i686-elf-gcc
 AS					:=	$(HOME)/cc/bin/i686-elf-as
-QEMU				:=	qemu-system-x86_64
+QEMU				:=	qemu-system-i386
 LD					:=	$(HOME)/cc/bin/i686-elf-ld
 PYTHON				:=	python3
 OBJCOPY				:=	$(HOME)/cc/bin/i686-elf-objcopy
@@ -48,8 +48,8 @@ NM					:=	$(HOME)/cc/bin/i686-elf-nm
 AR					:=	ar
 
 ## Flags
-CFLAGS				:=	-W -Wall -Wextra -nostdinc -O1 -fno-builtin -fno-stack-protector -I$(SRC_DIR)
+CFLAGS				:=	-W -Wall -Wextra -nostdinc -O1 -fno-builtin -fno-stack-protector -I$(SRC_DIR) -m32
 ASFLAGS				:=
-QEMU_FLAGS			:= 	-serial mon:stdio
+QEMU_FLAGS			:= 	
 LD_FLAGS			:=	-m elf_i386
 
