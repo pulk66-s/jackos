@@ -7,7 +7,7 @@
 #include <fs/fat32.h>
 #include <boot_sector.h>
 
-#define LAUNCH_TESTS    1
+#define LAUNCH_TESTS    0
 
 static struct vga_print_info default_vga_info = {
     .cursor = { .x = 0, .y = 0 },
