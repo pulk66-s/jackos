@@ -6,26 +6,29 @@ GREEN 	= \033[0;32m
 NC 		= \033[0m
 
 # Sources
-KERNEL_SRC		= src/kernel/kernel.c			\
-				src/kernel/gdt/gdt.c			\
-				src/kernel/memory/heap.c		\
-				src/kernel/memory/kheap.c		\
-				src/kernel/memory/malloc.c		\
-				src/kernel/memory/free.c		\
-				src/kernel/display/vga/clear.c	\
-				src/kernel/display/vga/print.c	\
-				src/kernel/display/vga/tty.c	\
-				src/kernel/idt/idt.c			\
-				src/kernel/fs/fat/fat32/calc.c	\
-				src/lib/mem/memset.c			\
+KERNEL_SRC		= src/kernel/kernel.c				\
+				src/kernel/gdt/gdt.c				\
+				src/kernel/memory/heap.c			\
+				src/kernel/memory/kheap.c			\
+				src/kernel/memory/malloc.c			\
+				src/kernel/memory/free.c			\
+				src/kernel/display/vga/clear.c		\
+				src/kernel/display/vga/print.c		\
+				src/kernel/display/vga/tty.c		\
+				src/kernel/idt/idt.c				\
+				src/kernel/fs/fat/fat32/calc.c		\
+				src/kernel/fs/fat/fat32/header.c	\
+				src/lib/mem/memset.c				\
 
-KERNEL_ASM_SRC	= src/kernel/kernel.asm			\
-				src/kernel/gdt/gdt.asm			\
-				src/kernel/idt/idt.asm			\
+KERNEL_ASM_SRC	= src/kernel/kernel.asm				\
+				src/kernel/gdt/gdt.asm				\
+				src/kernel/idt/idt.asm				\
 
-TESTS_SRC		= $(KERNEL_SRC)					\
-				tests/init.c					\
-				tests/vga.c
+TESTS_SRC		= $(KERNEL_SRC)						\
+				tests/init.c						\
+				tests/vga.c							\
+				tests/print.c						\
+				tests/fat.c							\
 
 BOOT_ASM_SRC	= src/boot/boot.asm
 LINKER_SRC		= src/linker.ld

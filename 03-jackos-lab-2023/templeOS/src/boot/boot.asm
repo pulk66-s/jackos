@@ -24,7 +24,7 @@ BPB_FATSz16     dw 0x00
 BPB_SecPerTrk   dw 0x00
 BPB_NumHeads    dw 0x00
 BPB_HiddSec     dd 0x00
-BPB_TotSec32    dw 0x400    ; arbitrary value
+BPB_TotSec32    dw 0x10000  ; arbitrary value
 BPB_FATSz32     dd 0x80     ; idk what this is
 BPB_ExtFlags    dw 0x00     ; idk what this is
 BPB_FSVer       dw 0x00
