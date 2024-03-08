@@ -10,6 +10,6 @@
  *                  The buffer must contains the whole boot sector.
  * @return  The fat header.
 */
-struct fat_header read_fat_header(uint8_t *buffer);
+struct fat32_header read_fat_header(uint8_t *buffer);
 
 #endif

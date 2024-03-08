@@ -3,7 +3,7 @@
 
 #include <types.h>
 
-struct fat_header {
+struct fat32_header {
     uint8_t jmp[3];
     uint8_t bs_oem_name[8];
     uint16_t bpb_byts_per_sec;

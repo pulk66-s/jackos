@@ -12,32 +12,32 @@ nop
 ; 'jmp short start' is the BS_jmpBoot
 ; BS = related to the boot sector
 ; BPB = BIOS Parameter Block (for FAT)
-BS_OEMName      db 'TempleOS'
-BPB_BytsPerSec  dw 0x200
-BPB_SecPerClus  db 0x80
-BPB_RsvdSecCnt  dw 0x20
-BPB_NumFATs     db 0x02
-BPB_RootEntCnt  dw 0x00
-BPB_TotSec16    dw 0x00
-BPB_Media       db 0xF0
-BPB_FATSz16     dw 0x00
-BPB_SecPerTrk   dw 0x00
-BPB_NumHeads    dw 0x00
-BPB_HiddSec     dd 0x00
-BPB_TotSec32    dw 0x10000  ; arbitrary value
-BPB_FATSz32     dd 0x80     ; idk what this is
-BPB_ExtFlags    dw 0x00     ; idk what this is
-BPB_FSVer       dw 0x00
-BPB_RootClus    dd 0x02
-BPB_FSInfo      dw 0x01
-BPB_BkBootSec   dw 0x06
-BPB_Reserved    times 12 db 0x00
-BS_DrvNum       db 0x80
-BS_Reserved1    db 0x00
-BS_BootSig      db 0x29
-BS_VolID        dd 0x12345678   ; arbitrary value
-BS_VolLab       db 'TEMPLEOS   '
-BS_FilSysType   db 'FAT32   '
+BS_OEMName      db 'TempleOS' ; 8
+BPB_BytsPerSec  dw 0x200 ; 2
+BPB_SecPerClus  db 0x80 ; 1
+BPB_RsvdSecCnt  dw 0x20 ; 2
+BPB_NumFATs     db 0x02 ; 1
+BPB_RootEntCnt  dw 0x00 ; 2
+BPB_TotSec16    dw 0x00 ; 2
+BPB_Media       db 0xF0 ; 1
+BPB_FATSz16     dw 0x00 ; 2
+BPB_SecPerTrk   dw 0x00 ; 2
+BPB_NumHeads    dw 0x00 ; 2
+BPB_HiddSec     dd 0x00 ; 4
+BPB_TotSec32    dd 0x1000000 ; 2  ; arbitrary value
+BPB_FATSz32     dd 0x80    ; 4 ; idk what this is
+BPB_ExtFlags    dw 0x00    ; 2 ; idk what this is
+BPB_FSVer       dw 0x00 ; 2
+BPB_RootClus    dd 0x02 ; 4
+BPB_FSInfo      dw 0x01 ; 2
+BPB_BkBootSec   dw 0x06 ; 2
+BPB_Reserved    times 12 db 0x00 ; 12
+BS_DrvNum       db 0x80 ; 1
+BS_Reserved1    db 0x00 ; 1
+BS_BootSig      db 0x29 ; 1
+BS_VolID        dd 0x12345678 ; 4   ; arbitrary value
+BS_VolLab       db 'TEMPLEOS   ' ; 11
+BS_FilSysType   db 'FAT32   '  ; 8
 
 start:
     jmp 0:step2

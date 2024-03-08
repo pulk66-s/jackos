@@ -24,6 +24,12 @@ void kernel_main(void)
     }
     init_idt();
     vga_printf("HEAP INIT OK", default_vga_info );
+    if (fat32_init() < 0) {
+        vga_prints("FAT32 INIT FAILED", default_vga_info);
+        goto end;
+    }
+    default_vga_info.cursor.y++;
+    vga_printf("FAT32 INIT OK", default_vga_info);
 
 #if LAUNCH_TESTS == 1
     launch_tests();

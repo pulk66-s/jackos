@@ -1,3 +1,5 @@
 *.o
 *.bin
 *.c.asm
+*.ipynb
+*.o.asm

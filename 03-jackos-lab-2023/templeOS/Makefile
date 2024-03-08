@@ -8,6 +8,7 @@ NC 		= \033[0m
 # Sources
 KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/gdt/gdt.c				\
+				src/kernel/boot_sector.c			\
 				src/kernel/memory/heap.c			\
 				src/kernel/memory/kheap.c			\
 				src/kernel/memory/malloc.c			\
@@ -19,6 +20,7 @@ KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/fs/fat/fat32/calc.c		\
 				src/kernel/fs/fat/fat32/header.c	\
 				src/lib/mem/memset.c				\
+				src/lib/string/strcmp.c				\
 
 KERNEL_ASM_SRC	= src/kernel/kernel.asm				\
 				src/kernel/gdt/gdt.asm				\

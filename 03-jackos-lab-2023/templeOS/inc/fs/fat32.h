@@ -4,6 +4,14 @@
 #include <types.h>
 #include <fs/header.h>
 
+
+/**
+ * @brief   Initialise the fat32 and check if everything is correct.
+ * @return  0 if everything is correct.
+ * @return  -1 if it's FAT12 or FAT16.
+*/
+int fat32_init(void);
+
 /**
  * @brief   Determine the location of the root directory in a FAT32 filesystem.
  * @param   root_ent_cnt    The number of root directory entries.

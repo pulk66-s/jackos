@@ -5,4 +5,5 @@
 #define OK          0
 #define ERROR       -1
 #define ERR_CONFIG  -2
+
 #endif
