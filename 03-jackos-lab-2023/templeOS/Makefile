@@ -93,7 +93,7 @@ fclean: clean
 re: fclean all
 
 run:
-	$(QEMU) $(QEMU_FLAGS) -hda $(OS_BIN)
+	$(QEMU) $(QEMU_FLAGS) $(OS_BIN)
 
 _setup:
 	@echo -e "${GREEN}[LOG] Compiling everything...${NC}"
