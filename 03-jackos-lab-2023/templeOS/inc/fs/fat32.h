@@ -92,4 +92,11 @@ size_t fat32_calc_clus_count(size_t data_sec, size_t bpb_sec_per_clus);
 */
 uint8_t fat32_fat_type(size_t cluster_count);
 
+/**
+ * @brief   Get the offset of a cluster in the FAT.
+ * @param   cluster The cluster number.
+ * @return  The offset of the cluster in the FAT.
+*/
+size_t fat32_get_cluster_fat_offset(size_t cluster);
+
 #endif

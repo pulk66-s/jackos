@@ -37,7 +37,7 @@ static int check_fat_version(void)
         fat32_boot_sector_header.bpb_fat_sz_16, 
         fat32_boot_sector_header.bpb_fat_sz_32
     );
-    size_t data_sec =fat32_calc_data_sec(
+    size_t data_sec = fat32_calc_data_sec(
         tot_sec_32, 
         fat32_boot_sector_header.bpb_rsvd_sec_cnt, 
         fat32_boot_sector_header.bpb_num_fats, 

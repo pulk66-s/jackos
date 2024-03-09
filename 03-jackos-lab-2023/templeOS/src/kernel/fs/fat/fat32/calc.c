@@ -109,3 +109,18 @@ inline uint8_t fat32_fat_type(size_t cluster_count)
         return 1;
     return 2;
 }
+
+/**
+ * @brief   Get the offset of a cluster in the FAT.
+ * @param   cluster The cluster number.
+ * @return  The offset of the cluster in the FAT.
+*/
+// size_t fat32_get_cluster_fat_offset(
+//     size_t cluster,
+//     size_t fat_size,
+//     uint8_t fat_type,
+//     uint16_t bpb_rsvd_sec_cnt
+// ) {
+//     size_t fat_offset = fat_type == 2 ? 4 : 2;
+//     size_t fat_sec_number 
+// }
