@@ -21,10 +21,10 @@ KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/idt/handler.c			\
 				src/kernel/fs/fat/fat32/calc.c		\
 				src/kernel/fs/fat/fat32/header.c	\
-				src/kernel/disk/floppy/read.c		\
-				src/kernel/disk/floppy/info.c		\
-				src/kernel/disk/floppy/lba.c		\
 				src/kernel/drivers/keyboard/init.c	\
+				src/kernel/disk/ata/read.c			\
+				src/kernel/disk/ata/write.c			\
+				src/kernel/disk/ata/convert.c		\
 				src/lib/mem/memset.c				\
 				src/lib/string/strcmp.c				\
 
@@ -55,13 +55,13 @@ CC		= i686-elf-gcc
 ASM		= nasm
 LD		= i686-elf-ld
 QEMU	= qemu-system-x86_64
+QEMU_FLAGS	= -boot order=c
 
 # Flags
 CFLAGS		= -ffreestanding -fstrength-reduce -fomit-frame-pointer			\
 			-finline-functions -Wno-unused-function -fno-builtin -W -Werror	\
 			-Wno-unused-label -Wno-cpp -Wno-unused-parameter -nostdlib 		\
 			-nostartfiles -nodefaultlibs -Wall -O0 -Iinc
-QEMU_FLAGS	= -boot order=c
 
 # Binaries
 BIN_FOLDER		= bin
@@ -93,7 +93,7 @@ fclean: clean
 re: fclean all
 
 run:
-	$(QEMU) $(QEMU_FLAGS) $(OS_BIN)
+	$(QEMU) $(QEMU_FLAGS) -hda $(OS_BIN)
 
 _setup:
 	@echo -e "${GREEN}[LOG] Compiling everything...${NC}"
