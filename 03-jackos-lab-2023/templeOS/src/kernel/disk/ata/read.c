@@ -7,7 +7,7 @@
  * @param   lba     The LBA of the sector to read.
  * @return  void
 */
-void ata_lba_read_one(uint8_t *buffer, unsigned long long int lba)
+void ata_lba_read_one(uint8_t *buffer, size_t lba)
 {
     // Select the drive
     outb(0x1F6, 0xE0 | ((lba >> 24) & 0xF));

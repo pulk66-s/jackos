@@ -2,7 +2,7 @@
 #define __JL_INC_FS_HEADER_H__
 
 #include <types.h>
-#include <fs/fat_data.h>
+#include <fs/fat32/data.h>
 
 /**
  * @brief   read the fat header from the boot sector.

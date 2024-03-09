@@ -15,7 +15,7 @@ nop
 BS_OEMName      db 'TempleOS' ; 8
 BPB_BytsPerSec  dw 0x200 ; 2
 BPB_SecPerClus  db 0x80 ; 1
-BPB_RsvdSecCnt  dw 0x20 ; 2
+BPB_RsvdSecCnt  dw 0x40 ; 2
 BPB_NumFATs     db 0x02 ; 1
 BPB_RootEntCnt  dw 0x00 ; 2
 BPB_TotSec16    dw 0x00 ; 2
@@ -24,11 +24,11 @@ BPB_FATSz16     dw 0x00 ; 2
 BPB_SecPerTrk   dw 0x00 ; 2
 BPB_NumHeads    dw 0x00 ; 2
 BPB_HiddSec     dd 0x00 ; 4
-BPB_TotSec32    dd 0x1000000 ; 2  ; arbitrary value
-BPB_FATSz32     dd 0x80    ; 4 ; idk what this is
+BPB_TotSec32    dd 0x200000 ; 2  ; arbitrary value
+BPB_FATSz32     dd 0x80    ; 4
 BPB_ExtFlags    dw 0x00    ; 2 ; idk what this is
 BPB_FSVer       dw 0x00 ; 2
-BPB_RootClus    dd 0x02 ; 4
+BPB_RootClus    dd 0x140 ; 4
 BPB_FSInfo      dw 0x01 ; 2
 BPB_BkBootSec   dw 0x06 ; 2
 BPB_Reserved    times 12 db 0x00 ; 12

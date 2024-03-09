@@ -17,13 +17,13 @@
  * @param   lba     The LBA of the sector to write.
  * @return  void
 */
-void ata_lba_write_one(uint8_t *buffer, unsigned long long int lba)
+void ata_lba_write_one(uint8_t *buffer, size_t lba)
 {
     // Select the drive
     outb(ATA_PRIMARY_DRIVE_HEAD, 0x40);                     // Select master
     outb(ATA_PRIMARY_SECCOUNT, (1 >> 8) & 0xFF ); // sectorcount high
     outb(ATA_PRIMARY_LBA_LO, (lba >> 24) & 0xFF);           // LBA4
-    outb(ATA_PRIMARY_LBA_MID, (lba >> 32) & 0xFF);          // LBA5
+    outb(ATA_PRIMARY_LBA_MID, (lba >> 32) & 0xFF);           // LBA5
     outb(ATA_PRIMARY_LBA_HI, (lba >> 40) & 0xFF);           // LBA6
     outb(ATA_PRIMARY_SECCOUNT, 1 & 0xFF);         // sectorcount low
     outb(ATA_PRIMARY_LBA_LO, lba & 0xFF);                   // LBA1

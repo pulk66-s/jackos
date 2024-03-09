@@ -2,16 +2,16 @@
 
 /**
  * @brief   Determine the location of the root directory in a FAT32 filesystem.
- * @param   root_ent_cnt    The number of root directory entries.
- *                          This number is given by the BPB_RootEntCnt field in the BPB
- *                          in the boot sector.
+ * @param   bpbèroot_ent_cnt    The number of root directory entries.
+ *                              This number is given by the BPB_RootEntCnt field in the BPB
+ *                              in the boot sector.
  * @param   bytes_per_sector    The number of bytes per sector.
  *                              This number is given by the BPB_BytsPerSec field in the BPB
  *                              in the boot sector.
 */
-inline size_t fat32_calc_root_dir_sector(size_t root_ent_cnt, size_t bytes_per_sector)
+inline size_t fat32_calc_root_dir_sector(size_t bpb_root_ent_cnt, size_t bytes_per_sector)
 {
-    return ((root_ent_cnt * 32) + (bytes_per_sector - 1)) / bytes_per_sector;
+    return ((bpb_root_ent_cnt * 32) + (bytes_per_sector - 1)) / bytes_per_sector;
 }
 
 /**
@@ -109,18 +109,3 @@ inline uint8_t fat32_fat_type(size_t cluster_count)
         return 1;
     return 2;
 }
-
-/**
- * @brief   Get the offset of a cluster in the FAT.
- * @param   cluster The cluster number.
- * @return  The offset of the cluster in the FAT.
-*/
-// size_t fat32_get_cluster_fat_offset(
-//     size_t cluster,
-//     size_t fat_size,
-//     uint8_t fat_type,
-//     uint16_t bpb_rsvd_sec_cnt
-// ) {
-//     size_t fat_offset = fat_type == 2 ? 4 : 2;
-//     size_t fat_sec_number 
-// }

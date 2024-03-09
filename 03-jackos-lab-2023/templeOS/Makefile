@@ -21,6 +21,7 @@ KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/idt/handler.c			\
 				src/kernel/fs/fat/fat32/calc.c		\
 				src/kernel/fs/fat/fat32/header.c	\
+				src/kernel/fs/fat/fat32/table.c		\
 				src/kernel/drivers/keyboard/init.c	\
 				src/kernel/disk/ata/read.c			\
 				src/kernel/disk/ata/write.c			\
@@ -74,13 +75,13 @@ all: _setup $(BOOT_BIN) $(KERNEL_BIN)
 	$(RM) $(OS_BIN)
 	dd if=$(BOOT_BIN) >> $(OS_BIN)
 	dd if=$(KERNEL_BIN) >> $(OS_BIN)
-	dd if=/dev/zero bs=1048576 count=16 >> $(OS_BIN)
+	dd if=/dev/zero bs=1 count=1 bs=1073741824 >> $(OS_BIN)
 
 test: _setup $(BOOT_BIN) $(KERNEL_TEST_BIN)
 	$(RM) $(OS_BIN)
 	dd if=$(BOOT_BIN) >> $(OS_BIN)
 	dd if=$(KERNEL_TEST_BIN) >> $(OS_BIN)
-	dd if=/dev/zero bs=1048576 count=16 >> $(OS_BIN)
+	dd if=/dev/zero bs=1 count=1 bs=1073741824 >> $(OS_BIN)
 
 clean:
 	$(RM) $(shell find . -name "*.o*")

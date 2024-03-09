@@ -33,4 +33,29 @@ struct fat32_header {
     uint8_t bs_file_sys_type[8];
 } __attribute__((packed));
 
+enum fat32_dir_attr {
+    ATTR_READ_ONLY  = (1 << 0),
+    ATTR_HIDDEN     = (1 << 1),
+    ATTR_SYSTEM     = (1 << 2),
+    ATTR_VOLUME_ID  = (1 << 3),
+    ATTR_DIRECTORY  = (1 << 4),
+    ATTR_ARCHIVE    = (1 << 5),
+    ATTR_LONG_NAME  = ATTR_READ_ONLY | ATTR_HIDDEN | ATTR_SYSTEM | ATTR_VOLUME_ID,
+};
+
+struct fat32_directory {
+    uint8_t dir_name[11];
+    enum fat32_dir_attr dir_attr;
+    uint8_t dir_nt_res;
+    uint8_t dir_crt_time_tenth;
+    uint16_t dir_crt_time;
+    uint16_t dir_crt_date;
+    uint16_t dir_lst_acc_date;
+    uint16_t dir_fst_clus_hi;
+    uint16_t dir_wrt_time;
+    uint16_t dir_wrt_date;
+    uint16_t dir_fst_clus_lo;
+    uint32_t dir_file_size;
+} __attribute__((packed));
+
 #endif
