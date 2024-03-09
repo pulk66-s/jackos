@@ -1,76 +1,45 @@
 #include <idt.h>
-#include <lib/mem.h>
-#include <io.h>
 
-struct idt_entry idt_entries[NB_IDT_ENTRIES];
-struct idt_desc idt_descriptor;
+static idt_entry_t idt[IDT_SIZE] = {0};
+static idt_descriptor_t idt_descriptor = {
+    .size = sizeof(idt_entry_t) * IDT_SIZE - 1,
+    .idt = idt
+};
 
-extern void* interrupt_pointer_table[NB_IDT_ENTRIES];
-static idt_callback interrupt_callbacks[NB_IDT_ENTRIES];
-static ISR80H_COMMAND isr80h_commands[1024];
-
-extern void idt_load(struct idt_desc* ptr);
-
-void no_interrupt_handler()
+void lidt(void)
 {
-    outb(0x20, 0x20);
+    __asm__ __volatile__("lidt (%0)" : : "r" (&idt_descriptor));
 }
 
-void interrupt_handler(int interrupt, struct interrupt_arguments* frame)
+void create_idt_entry(uint8_t index, void *call, uint16_t segment, uint8_t flags)
 {
-    if (interrupt_callbacks[interrupt] != 0) {
-        interrupt_callbacks[interrupt](frame);
+    idt[index] = (idt_entry_t) {
+        .call_low = (uint32_t) call & 0xffff,
+        .segment = segment,
+        .always_null = 0,
+        .flags = flags,
+        .call_high = (uint32_t) call >> 16
+    };
+}
+
+void enable_all_idt_entries(void)
+{
+    for (size_t i = 0; i < IDT_SIZE; i++) {
+        idt[i].flags |= IDT_FLAG_PRESENT;
     }
-    outb(0x20, 0x20);
 }
 
-void set_idt_entry(void *ptr)
+void disable_entry(uint8_t index)
 {
-    struct idt_entry *entry = (struct idt_entry *)ptr;
-
-    entry->offset_low = (uint16_t)(
-        (uint32_t)interrupt_pointer_table[entry->offset_low] & 0xFFFF
-    );
-    entry->offset_high = (uint16_t)(
-        ((uint32_t)interrupt_pointer_table[entry->offset_low] >> 16) & 0xFFFF
-    );
-    entry->gdt_selector = 0x08;
-    entry->zero = 0;
-    entry->type_attr = 0x8E;
+    idt[index].flags &= ~IDT_FLAG_PRESENT;
 }
 
-void init_idt(void)
+void enable_entry(uint8_t index)
 {
-    memset(idt_entries, 0, sizeof(idt_entries));
-    idt_descriptor.limit = sizeof(idt_entries) - 1;
-    idt_descriptor.base = (uint32_t)idt_entries;
-    for (int i = 0; i < NB_IDT_ENTRIES; i++) {
-        set_idt_entry(&idt_entries[i]);
-    }
-    idt_load(&idt_descriptor);
+    idt[index].flags |= IDT_FLAG_PRESENT;
 }
 
-void* isr80h_handle_command(int command, struct interrupt_arguments* frame)
+idt_descriptor_t *get_idt_descriptor()
 {
-    void* result = 0;
-
-    if(command < 0 || command >= 1024)
-    {
-        // Invalid command
-        return 0;
-    }
-
-    ISR80H_COMMAND command_func = isr80h_commands[command];
-    if (!command_func)
-    {
-        return 0;
-    }
-
-    result = command_func(frame);
-    return result;
-}
-
-void *isr80h_handler(int command, struct interrupt_arguments* frame)
-{
-    return isr80h_handle_command(command, frame);
+    return &idt_descriptor;
 }

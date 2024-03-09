@@ -17,8 +17,14 @@ KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/display/vga/print.c		\
 				src/kernel/display/vga/tty.c		\
 				src/kernel/idt/idt.c				\
+				src/kernel/idt/init.c				\
+				src/kernel/idt/handler.c			\
 				src/kernel/fs/fat/fat32/calc.c		\
 				src/kernel/fs/fat/fat32/header.c	\
+				src/kernel/disk/floppy/read.c		\
+				src/kernel/disk/floppy/info.c		\
+				src/kernel/disk/floppy/lba.c		\
+				src/kernel/drivers/keyboard/init.c	\
 				src/lib/mem/memset.c				\
 				src/lib/string/strcmp.c				\
 
@@ -45,15 +51,17 @@ TESTS_OBJ		= $(TESTS_SRC:.c=.c.o)
 ALL_TESTS_OBJ	= $(TESTS_OBJ) $(KERNEL_ASM_OBJ)
 
 # Compiler
-CC	= i686-elf-gcc
-ASM	= nasm
-LD	= i686-elf-ld
+CC		= i686-elf-gcc
+ASM		= nasm
+LD		= i686-elf-ld
+QEMU	= qemu-system-x86_64
 
 # Flags
-CFLAGS	= 	-ffreestanding -fstrength-reduce -fomit-frame-pointer	\
-			-finline-functions -Wno-unused-function -fno-builtin -W -Werror		\
-			-Wno-unused-label -Wno-cpp -Wno-unused-parameter -nostdlib 			\
+CFLAGS		= -ffreestanding -fstrength-reduce -fomit-frame-pointer			\
+			-finline-functions -Wno-unused-function -fno-builtin -W -Werror	\
+			-Wno-unused-label -Wno-cpp -Wno-unused-parameter -nostdlib 		\
 			-nostartfiles -nodefaultlibs -Wall -O0 -Iinc
+QEMU_FLAGS	= -boot order=c
 
 # Binaries
 BIN_FOLDER		= bin
@@ -76,6 +84,8 @@ test: _setup $(BOOT_BIN) $(KERNEL_TEST_BIN)
 
 clean:
 	$(RM) $(shell find . -name "*.o*")
+	$(RM) $(shell find . -name "*.c.asm*")
+	$(RM) $(shell find . -name "*.asm.asm*")
 
 fclean: clean
 	$(RM) $(BOOT_BIN) $(KERNEL_BIN) $(OS_BIN)
@@ -83,7 +93,7 @@ fclean: clean
 re: fclean all
 
 run:
-	qemu-system-i386 $(OS_BIN)
+	$(QEMU) $(QEMU_FLAGS) $(OS_BIN)
 
 _setup:
 	@echo -e "${GREEN}[LOG] Compiling everything...${NC}"

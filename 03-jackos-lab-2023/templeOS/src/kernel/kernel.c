@@ -5,7 +5,9 @@
 #include <tests.h>
 #include <display/vga.h>
 #include <fs/fat32.h>
+#include <disk/floppy.h>
 #include <boot_sector.h>
+#include <drivers/keyboard.h>
 
 #define LAUNCH_TESTS    0
 
@@ -19,16 +21,17 @@ void kernel_main(void)
     vga_clear();
     init_gdt();
     if (heap_init() < 0) {
-        vga_prints("HEAP INIT FAILED", default_vga_info);
+        // vga_prints("HEAP INIT FAILED", default_vga_info);
         goto end;
     }
     init_idt();
-    vga_printf("HEAP INIT OK", default_vga_info );
+    init_keyboard_driver();
+    // vga_printf("HEAP INIT OK", default_vga_info );
     if (fat32_init() < 0) {
-        vga_prints("FAT32 INIT FAILED", default_vga_info);
+        // vga_prints("FAT32 INIT FAILED", default_vga_info);
         goto end;
     }
-    default_vga_info.cursor.y++;
+    // default_vga_info.cursor.y++;
     vga_printf("FAT32 INIT OK", default_vga_info);
 
 #if LAUNCH_TESTS == 1

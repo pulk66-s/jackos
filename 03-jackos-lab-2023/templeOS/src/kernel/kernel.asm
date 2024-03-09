@@ -45,5 +45,4 @@ kernel_registers:
     mov fs, ax
     ret
 
-
 times 512-($ - $$) db 0
