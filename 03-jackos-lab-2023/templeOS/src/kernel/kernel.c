@@ -9,6 +9,7 @@
 #include <disk/drive.h>
 #include <boot_sector.h>
 #include <drivers/keyboard.h>
+#include <tty.h>
 
 #define LAUNCH_TESTS    0
 
@@ -34,6 +35,11 @@ void kernel_main(void)
     fat32_init(&drive);
     default_vga_info.cursor.y++;
     vga_printf("FAT32 INIT OK", default_vga_info);
+    if (vga_tty_init() < 0) {
+        default_vga_info.cursor.y++;
+        vga_prints("TTY INIT FAILED", default_vga_info);
+        goto end;
+    }
 
 #if LAUNCH_TESTS == 1
     launch_tests();

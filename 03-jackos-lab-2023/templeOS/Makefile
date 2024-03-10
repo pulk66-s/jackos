@@ -31,6 +31,7 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/disk/ata/write.c				\
 				src/kernel/disk/ata/convert.c			\
 				src/kernel/disk/drive.c					\
+				src/kernel/tty/init.c					\
 				src/lib/mem/memset.c					\
 				src/lib/mem/memcpy.c					\
 				src/lib/queue/push.c					\
