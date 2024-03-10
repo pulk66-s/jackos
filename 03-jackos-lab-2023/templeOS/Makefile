@@ -15,7 +15,6 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/memory/free.c				\
 				src/kernel/display/vga/clear.c			\
 				src/kernel/display/vga/print.c			\
-				src/kernel/display/vga/tty.c			\
 				src/kernel/idt/idt.c					\
 				src/kernel/idt/init.c					\
 				src/kernel/idt/handler.c				\
@@ -32,11 +31,17 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/disk/ata/convert.c			\
 				src/kernel/disk/drive.c					\
 				src/kernel/tty/init.c					\
+				src/kernel/tty/commands/launch.c		\
+				src/kernel/tty/commands/list.c			\
+				src/kernel/tty/commands/ls.c			\
+				src/kernel/tty/commands/clear.c			\
 				src/lib/mem/memset.c					\
 				src/lib/mem/memcpy.c					\
 				src/lib/queue/push.c					\
 				src/lib/queue/create.c					\
 				src/lib/queue/loop.c					\
+				src/lib/dict/push.c						\
+				src/lib/dict/get.c						\
 				src/lib/string/strcmp.c					\
 
 KERNEL_ASM_SRC	= src/kernel/kernel.asm					\
