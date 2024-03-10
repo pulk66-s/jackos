@@ -23,3 +23,10 @@ void ata_lba_read_one(uint8_t *buffer, size_t lba)
     // Read the data
     insl(0x1F0, buffer, 128);
 }
+
+void ata_lba_read(uint8_t *buffer, size_t lba, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        ata_lba_read_one(buffer + (i * 512), lba + i);
+    }
+}

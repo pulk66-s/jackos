@@ -28,7 +28,7 @@ BPB_TotSec32    dd 0x200000 ; 2  ; arbitrary value
 BPB_FATSz32     dd 0x80    ; 4
 BPB_ExtFlags    dw 0x00    ; 2 ; idk what this is
 BPB_FSVer       dw 0x00 ; 2
-BPB_RootClus    dd 0x140 ; 4
+BPB_RootClus    dd 0xC0 ; 4
 BPB_FSInfo      dw 0x01 ; 2
 BPB_BkBootSec   dw 0x06 ; 2
 BPB_Reserved    times 12 db 0x00 ; 12

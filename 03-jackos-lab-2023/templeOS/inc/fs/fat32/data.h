@@ -44,18 +44,18 @@ enum fat32_dir_attr {
 };
 
 struct fat32_directory {
-    uint8_t dir_name[11];
-    enum fat32_dir_attr dir_attr;
-    uint8_t dir_nt_res;
-    uint8_t dir_crt_time_tenth;
-    uint16_t dir_crt_time;
-    uint16_t dir_crt_date;
-    uint16_t dir_lst_acc_date;
-    uint16_t dir_fst_clus_hi;
-    uint16_t dir_wrt_time;
-    uint16_t dir_wrt_date;
-    uint16_t dir_fst_clus_lo;
-    uint32_t dir_file_size;
+    uint8_t dir_name[11]; // 11
+    enum fat32_dir_attr dir_attr; // 12
+    uint8_t dir_nt_res; // 13
+    uint8_t dir_crt_time_tenth; // 14
+    uint16_t dir_crt_time; // 16
+    uint16_t dir_crt_date; // 18
+    uint16_t dir_lst_acc_date; // 20
+    uint16_t dir_fst_clus_hi; // 22
+    uint16_t dir_wrt_time; // 24
+    uint16_t dir_wrt_date; // 26
+    uint16_t dir_fst_clus_lo; // 28
+    uint32_t dir_file_size; // 32
 } __attribute__((packed));
 
 #endif

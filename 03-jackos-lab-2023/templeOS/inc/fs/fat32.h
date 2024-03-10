@@ -2,15 +2,20 @@
 #define __JOS_INC_FS_FAT32_H__
 
 #include <types.h>
+#include <disk/drive.h>
+
 #include <fs/fat32/header.h>
 #include <fs/fat32/calc.h>
+#include <fs/fat32/data.h>
+#include <fs/fat32/table.h>
+#include <fs/fat32/directory.h>
 
 /**
  * @brief   Initialise the fat32 and check if everything is correct.
  * @return  0 if everything is correct.
  * @return  -1 if it's FAT12 or FAT16.
 */
-int fat32_init(void);
+int fat32_init(struct disk_drive *disk);
 
 /**
  * @brief   Determine the type of FAT that we have

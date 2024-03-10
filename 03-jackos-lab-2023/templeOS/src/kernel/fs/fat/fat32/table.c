@@ -1,17 +1,75 @@
 #include <fs/fat32.h>
+#include <display/vga.h>
+#include <lib/mem.h>
+#include <mem/heap.h>
 
 static size_t fat32_fat_sector_offset;
 static size_t fat32_fat_size;
-// static uint32_t *fat32_fat = NULL;
+static uint32_t *fat32_fat = NULL;
+static struct disk_drive *disk_drive = NULL;
+
+static void read_fat(void)
+{
+    size_t lba = fat32_fat_sector_offset;
+
+    disk_drive->read((uint8_t *)fat32_fat, lba, fat32_fat_size);
+}
 
 /**
  * @brief   Initialize the FAT32 FAT (File Allocation Table).
  * @param   fat_sector_offset   The offset of the FAT in sectors.
  * @param   fat_size            The size of the FAT in sectors.
 */
-void fat32_init_fat(size_t fat_sector_offset, size_t fat_size)
+void fat32_init_fat(size_t fat_sector_offset, size_t fat_size, struct disk_drive *disk)
 {
     fat32_fat_sector_offset = fat_sector_offset;
     fat32_fat_size = fat_size;
-    // fat32_fat = (uint32_t *)malloc(fat_size * 512);
+    fat32_fat = (uint32_t *)malloc(sizeof (uint8_t) * (fat32_fat_size * 512));
+    disk_drive = disk;
+    read_fat();
+    fat32_init_root_directory(disk);
+}
+
+static void update_fat_in_disk(memaddr_t *addr, size_t size)
+{
+    size_t lba = fat32_fat_sector_offset + (size_t)(
+        ((size_t)addr - (size_t)fat32_fat) / 512
+    );
+
+    disk_drive->write(addr, lba, size);
+}
+
+uint32_t fat32_get_cluster(size_t cluster)
+{
+    return fat32_fat[cluster];
+}
+
+void fat32_set_cluster(size_t cluster, uint32_t value)
+{
+    fat32_fat[cluster] = value;
+    update_fat_in_disk((memaddr_t *)&fat32_fat[cluster], fat32_fat_size);
+}
+
+uint32_t fat32_find_free_sector(void)
+{
+    for (size_t i = 0; i < fat32_fat_size; i++) {
+        if (fat32_fat[i] == FAT32_FREE_CLUSTER)
+            return i;
+    }
+    return FAT32_BAD_CLUSTER;
+}
+
+bool fat32_is_free_cluster(uint32_t cluster)
+{
+    return cluster == FAT32_FREE_CLUSTER;
+}
+
+bool fat32_is_end_of_cluster(uint32_t cluster)
+{
+    return cluster >= FAT32_END_OF_CLUSTER;
+}
+
+bool fat32_is_bad_cluster(uint32_t cluster)
+{
+    return cluster == FAT32_BAD_CLUSTER;
 }

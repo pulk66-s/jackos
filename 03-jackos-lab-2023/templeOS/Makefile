@@ -22,11 +22,15 @@ KERNEL_SRC		= src/kernel/kernel.c				\
 				src/kernel/fs/fat/fat32/calc.c		\
 				src/kernel/fs/fat/fat32/header.c	\
 				src/kernel/fs/fat/fat32/table.c		\
+				src/kernel/fs/fat/fat32/init.c		\
+				src/kernel/fs/fat/fat32/directory.c	\
 				src/kernel/drivers/keyboard/init.c	\
 				src/kernel/disk/ata/read.c			\
 				src/kernel/disk/ata/write.c			\
 				src/kernel/disk/ata/convert.c		\
+				src/kernel/disk/drive.c				\
 				src/lib/mem/memset.c				\
+				src/lib/mem/memcpy.c				\
 				src/lib/string/strcmp.c				\
 
 KERNEL_ASM_SRC	= src/kernel/kernel.asm				\

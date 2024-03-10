@@ -11,6 +11,10 @@ typedef unsigned int    uint32_t;
 typedef unsigned long   uint64_t;
 typedef uint64_t        size_t;
 
+// Memory address type
+typedef uint8_t         memaddr_t;
+typedef uint8_t         physaddr_t;
+
 // boolean type
 typedef enum {
     false,

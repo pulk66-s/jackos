@@ -6,6 +6,7 @@
 #include <display/vga.h>
 #include <fs/fat32.h>
 #include <disk/ata.h>
+#include <disk/drive.h>
 #include <boot_sector.h>
 #include <drivers/keyboard.h>
 
@@ -27,7 +28,10 @@ void kernel_main(void)
     vga_printf("HEAP INIT OK", default_vga_info );
     init_idt();
     init_keyboard_driver();
-    fat32_init();
+
+    struct disk_drive drive = init_default_disk_drive();
+
+    fat32_init(&drive);
     default_vga_info.cursor.y++;
     vga_printf("FAT32 INIT OK", default_vga_info);
 
