@@ -6,42 +6,47 @@ GREEN 	= \033[0;32m
 NC 		= \033[0m
 
 # Sources
-KERNEL_SRC		= src/kernel/kernel.c				\
-				src/kernel/gdt/gdt.c				\
-				src/kernel/boot_sector.c			\
-				src/kernel/memory/heap.c			\
-				src/kernel/memory/kheap.c			\
-				src/kernel/memory/malloc.c			\
-				src/kernel/memory/free.c			\
-				src/kernel/display/vga/clear.c		\
-				src/kernel/display/vga/print.c		\
-				src/kernel/display/vga/tty.c		\
-				src/kernel/idt/idt.c				\
-				src/kernel/idt/init.c				\
-				src/kernel/idt/handler.c			\
-				src/kernel/fs/fat/fat32/calc.c		\
-				src/kernel/fs/fat/fat32/header.c	\
-				src/kernel/fs/fat/fat32/table.c		\
-				src/kernel/fs/fat/fat32/init.c		\
-				src/kernel/fs/fat/fat32/directory.c	\
-				src/kernel/drivers/keyboard/init.c	\
-				src/kernel/disk/ata/read.c			\
-				src/kernel/disk/ata/write.c			\
-				src/kernel/disk/ata/convert.c		\
-				src/kernel/disk/drive.c				\
-				src/lib/mem/memset.c				\
-				src/lib/mem/memcpy.c				\
-				src/lib/string/strcmp.c				\
+KERNEL_SRC		= src/kernel/kernel.c					\
+				src/kernel/gdt/gdt.c					\
+				src/kernel/boot_sector.c				\
+				src/kernel/memory/heap.c				\
+				src/kernel/memory/kheap.c				\
+				src/kernel/memory/malloc.c				\
+				src/kernel/memory/free.c				\
+				src/kernel/display/vga/clear.c			\
+				src/kernel/display/vga/print.c			\
+				src/kernel/display/vga/tty.c			\
+				src/kernel/idt/idt.c					\
+				src/kernel/idt/init.c					\
+				src/kernel/idt/handler.c				\
+				src/kernel/fs/fat/fat32/calc.c			\
+				src/kernel/fs/fat/fat32/header.c		\
+				src/kernel/fs/fat/fat32/table.c			\
+				src/kernel/fs/fat/fat32/init.c			\
+				src/kernel/fs/fat/fat32/directory.c		\
+				src/kernel/drivers/keyboard/init.c		\
+				src/kernel/drivers/keyboard/layers.c	\
+				src/kernel/drivers/keyboard/queue.c		\
+				src/kernel/disk/ata/read.c				\
+				src/kernel/disk/ata/write.c				\
+				src/kernel/disk/ata/convert.c			\
+				src/kernel/disk/drive.c					\
+				src/lib/mem/memset.c					\
+				src/lib/mem/memcpy.c					\
+				src/lib/queue/push.c					\
+				src/lib/queue/create.c					\
+				src/lib/queue/loop.c					\
+				src/lib/string/strcmp.c					\
 
-KERNEL_ASM_SRC	= src/kernel/kernel.asm				\
-				src/kernel/gdt/gdt.asm				\
-				src/kernel/idt/idt.asm				\
+KERNEL_ASM_SRC	= src/kernel/kernel.asm					\
+				src/kernel/gdt/gdt.asm					\
+				src/kernel/idt/idt.asm					\
 
-TESTS_SRC		= $(KERNEL_SRC)						\
-				tests/init.c						\
-				tests/vga.c							\
-				tests/print.c						\
-				tests/fat.c							\
+TESTS_SRC		= $(KERNEL_SRC)							\
+				tests/init.c							\
+				tests/vga.c								\
+				tests/print.c							\
+				tests/fat.c								\
 
 BOOT_ASM_SRC	= src/boot/boot.asm
 LINKER_SRC		= src/linker.ld
