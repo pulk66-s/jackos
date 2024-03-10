@@ -2,6 +2,7 @@
 #define __JL_INC_FS_FAT32_TABLE_H__
 
 #include <types.h>
+#include <disk/ata.h>
 
 #define FAT32_FREE_CLUSTER      0x00000000
 #define FAT32_END_OF_CLUSTER    0x0FFFFFF8
@@ -11,11 +12,13 @@
  * @brief   Initialize the FAT32 FAT (File Allocation Table).
  * @param   fat_sector_offset   The offset of the FAT in sectors.
  * @param   fat_size            The size of the FAT in sectors.
+ * @param   nb_fat              The number of FAT to create for redundancy.
  * @param   disk                The disk drive.
 */
 void fat32_init_fat(
-    size_t fat_sector_offset, 
-    size_t fat_size, 
+    size_t fat_sector_offset,
+    size_t fat_size,
+    size_t nb_fat,
     struct disk_drive *disk
 );
 
@@ -32,5 +35,12 @@ uint32_t fat32_find_free_sector(void);
  * @param   value   The value to set the cluster to.
 */
 void fat32_set_cluster(size_t cluster, uint32_t value);
+
+/**
+ * @brief   Get the lba address of a cluster in the FAT.
+ * @param   cluster The index of the cluster to get.
+ * @return  The lba address of the cluster.
+*/
+lba_t fat32_cluster_to_lba(size_t cluster);
 
 #endif

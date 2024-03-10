@@ -6,6 +6,7 @@
 static size_t fat32_fat_sector_offset;
 static size_t fat32_fat_size;
 static uint32_t *fat32_fat = NULL;
+static size_t fat32_nb_fat = 0;
 static struct disk_drive *disk_drive = NULL;
 
 static void read_fat(void)
@@ -19,11 +20,19 @@ static void read_fat(void)
  * @brief   Initialize the FAT32 FAT (File Allocation Table).
  * @param   fat_sector_offset   The offset of the FAT in sectors.
  * @param   fat_size            The size of the FAT in sectors.
+ * @param   nb_fat              The number of FAT to create for redundancy.
+ * @param   disk                The disk drive.
 */
-void fat32_init_fat(size_t fat_sector_offset, size_t fat_size, struct disk_drive *disk)
+void fat32_init_fat(
+    size_t fat_sector_offset,
+    size_t fat_size,
+    size_t nb_fat,
+    struct disk_drive *disk
+)
 {
     fat32_fat_sector_offset = fat_sector_offset;
     fat32_fat_size = fat_size;
+    fat32_nb_fat = nb_fat;
     fat32_fat = (uint32_t *)malloc(sizeof (uint8_t) * (fat32_fat_size * 512));
     disk_drive = disk;
     read_fat();
@@ -72,4 +81,14 @@ bool fat32_is_end_of_cluster(uint32_t cluster)
 bool fat32_is_bad_cluster(uint32_t cluster)
 {
     return cluster == FAT32_BAD_CLUSTER;
+}
+
+/**
+ * @brief   Get the lba address of a cluster in the FAT.
+ * @param   cluster The index of the cluster to get.
+ * @return  The lba address of the cluster.
+*/
+lba_t fat32_cluster_to_lba(size_t cluster)
+{
+    return fat32_fat_sector_offset + fat32_fat_size * fat32_nb_fat + cluster;
 }

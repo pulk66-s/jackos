@@ -55,7 +55,7 @@ int fat32_init(struct disk_drive *disk)
     fat32_init_fat(fat32_header->bpb_rsvd_sec_cnt, fat32_fat_size_calc(
         fat32_header->bpb_fat_sz_16, 
         fat32_header->bpb_fat_sz_32
-    ), disk);
+    ), fat32_header->bpb_num_fats, disk);
     fat32_init_root_directory(disk);
     return 0;
 }
