@@ -18,6 +18,7 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/idt/idt.c					\
 				src/kernel/idt/init.c					\
 				src/kernel/idt/handler.c				\
+				src/kernel/fs/init.c					\
 				src/kernel/fs/fat/fat32/calc.c			\
 				src/kernel/fs/fat/fat32/header.c		\
 				src/kernel/fs/fat/fat32/table.c			\

@@ -25,4 +25,12 @@ int fat32_init(struct disk_drive *disk);
 */
 uint8_t fat32_fat_type(size_t cluster_count);
 
+/**
+ * @brief   List the content of a directory in the given path
+ * @param   dirve   The disk drive
+ * @param   path    The path of the directory to list
+ * @return  A list of strings containing the names of the files in the directory
+*/
+char **fat32_list_dir(struct disk_drive *drive, char *path);
+
 #endif

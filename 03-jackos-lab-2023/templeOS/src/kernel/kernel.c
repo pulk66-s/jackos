@@ -4,7 +4,7 @@
 #include <config.h>
 #include <tests.h>
 #include <display/vga.h>
-#include <fs/fat32.h>
+#include <fs.h>
 #include <disk/ata.h>
 #include <disk/drive.h>
 #include <boot_sector.h>
@@ -31,8 +31,13 @@ void kernel_main(void)
     init_keyboard_driver();
 
     struct disk_drive drive = init_default_disk_drive();
+    struct filesystem *fs = fs_init(&drive);
 
-    fat32_init(&drive);
+    if (fs == NULL) {
+        default_vga_info.cursor.y++;
+        vga_prints("FAT32 INIT FAILED", default_vga_info);
+        goto end;
+    }
     default_vga_info.cursor.y++;
     vga_printf("FAT32 INIT OK", default_vga_info);
     if (vga_tty_init() < 0) {

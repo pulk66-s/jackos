@@ -45,7 +45,7 @@ enum fat32_dir_attr {
 
 struct fat32_directory {
     uint8_t dir_name[11]; // 11
-    enum fat32_dir_attr dir_attr; // 12
+    uint8_t dir_attr; // 12
     uint8_t dir_nt_res; // 13
     uint8_t dir_crt_time_tenth; // 14
     uint16_t dir_crt_time; // 16

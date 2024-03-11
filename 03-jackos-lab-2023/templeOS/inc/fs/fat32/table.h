@@ -5,8 +5,8 @@
 #include <disk/ata.h>
 
 #define FAT32_FREE_CLUSTER      0x00000000
-#define FAT32_END_OF_CLUSTER    0x0FFFFFF8
-#define FAT32_BAD_CLUSTER       0x0FFFFFF7
+#define FAT32_END_OF_CLUSTER    0xFFFFFFF8
+#define FAT32_BAD_CLUSTER       0xFFFFFFF7
 
 /**
  * @brief   Initialize the FAT32 FAT (File Allocation Table).
@@ -42,5 +42,9 @@ void fat32_set_cluster(size_t cluster, uint32_t value);
  * @return  The lba address of the cluster.
 */
 lba_t fat32_cluster_to_lba(size_t cluster);
+
+uint32_t fat32_get_cluster(size_t cluster);
+
+bool fat32_is_end_of_cluster(uint32_t cluster);
 
 #endif
