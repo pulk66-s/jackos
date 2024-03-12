@@ -18,7 +18,6 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/idt/idt.c					\
 				src/kernel/idt/init.c					\
 				src/kernel/idt/handler.c				\
-				src/kernel/fs/init.c					\
 				src/kernel/fs/fat/fat32/calc.c			\
 				src/kernel/fs/fat/fat32/header.c		\
 				src/kernel/fs/fat/fat32/table.c			\
@@ -27,10 +26,10 @@ KERNEL_SRC		= src/kernel/kernel.c					\
 				src/kernel/drivers/keyboard/init.c		\
 				src/kernel/drivers/keyboard/layers.c	\
 				src/kernel/drivers/keyboard/queue.c		\
+				src/kernel/drivers/disk/disk.c			\
 				src/kernel/disk/ata/read.c				\
 				src/kernel/disk/ata/write.c				\
 				src/kernel/disk/ata/convert.c			\
-				src/kernel/disk/drive.c					\
 				src/kernel/tty/init.c					\
 				src/kernel/tty/commands/launch.c		\
 				src/kernel/tty/commands/list.c			\

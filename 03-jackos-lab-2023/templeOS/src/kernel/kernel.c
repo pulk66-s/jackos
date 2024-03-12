@@ -4,11 +4,12 @@
 #include <config.h>
 #include <tests.h>
 #include <display/vga.h>
-#include <fs.h>
 #include <disk/ata.h>
-#include <disk/drive.h>
 #include <boot_sector.h>
 #include <drivers/keyboard.h>
+#include <drivers/fs.h>
+#include <drivers/disk.h>
+#include <fs/fat32.h>
 #include <tty.h>
 
 #define LAUNCH_TESTS    0
@@ -30,19 +31,34 @@ void kernel_main(void)
     init_idt();
     init_keyboard_driver();
 
-    struct disk_drive drive = init_default_disk_drive();
-    struct filesystem *fs = fs_init(&drive);
+    struct disk_driver disk = {
+        .fs = NULL,
+        .id = 0,
+        .read = ata_lba_read,
+        .write = ata_lba_write,
+    };
 
-    if (fs == NULL) {
+    if (fat32_init(&disk) < 0) {
         default_vga_info.cursor.y++;
         vga_prints("FAT32 INIT FAILED", default_vga_info);
         goto end;
     }
+
+    struct fs_driver fs = {
+        .list_dir = fat32_list_dir,
+    };
+
+    disk.fs = &fs;
     default_vga_info.cursor.y++;
     vga_printf("FAT32 INIT OK", default_vga_info);
     if (vga_tty_init() < 0) {
         default_vga_info.cursor.y++;
         vga_prints("TTY INIT FAILED", default_vga_info);
+        goto end;
+    }
+    if (disk_add_driver(&disk) < 0) {
+        default_vga_info.cursor.y++;
+        vga_prints("DISK ADD DRIVER FAILED", default_vga_info);
         goto end;
     }
 

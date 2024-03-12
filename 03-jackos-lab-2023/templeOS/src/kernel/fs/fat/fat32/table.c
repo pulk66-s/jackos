@@ -7,13 +7,12 @@ static size_t fat32_fat_sector_offset;
 static size_t fat32_fat_size;
 static uint32_t *fat32_fat = NULL;
 static size_t fat32_nb_fat = 0;
-static struct disk_drive *disk_drive = NULL;
 
-static void read_fat(void)
+static void read_fat(struct disk_driver *disk)
 {
     size_t lba = fat32_fat_sector_offset;
 
-    disk_drive->read((uint8_t *)fat32_fat, lba, fat32_fat_size);
+    disk->read((uint8_t *)fat32_fat, lba, fat32_fat_size);
 }
 
 /**
@@ -27,25 +26,28 @@ void fat32_init_fat(
     size_t fat_sector_offset,
     size_t fat_size,
     size_t nb_fat,
-    struct disk_drive *disk
+    struct disk_driver *disk
 )
 {
     fat32_fat_sector_offset = fat_sector_offset;
     fat32_fat_size = fat_size;
     fat32_nb_fat = nb_fat;
     fat32_fat = (uint32_t *)malloc(sizeof (uint8_t) * (fat32_fat_size * 512));
-    disk_drive = disk;
-    read_fat();
+    read_fat(disk);
     fat32_init_root_directory(disk);
 }
 
-static void update_fat_in_disk(memaddr_t *addr, size_t size)
+static void update_fat_in_disk(
+    memaddr_t *addr,
+    size_t size,
+    struct disk_driver *disk
+)
 {
     size_t lba = fat32_fat_sector_offset + (size_t)(
         ((size_t)addr - (size_t)fat32_fat) / 512
     );
 
-    disk_drive->write(addr, lba, size);
+    disk->write(addr, lba, size);
 }
 
 uint32_t fat32_get_cluster(size_t cluster)
@@ -53,10 +55,10 @@ uint32_t fat32_get_cluster(size_t cluster)
     return fat32_fat[cluster];
 }
 
-void fat32_set_cluster(size_t cluster, uint32_t value)
+void fat32_set_cluster(size_t cluster, uint32_t value, struct disk_driver *disk)
 {
     fat32_fat[cluster] = value;
-    update_fat_in_disk((memaddr_t *)&fat32_fat[cluster], fat32_fat_size);
+    update_fat_in_disk((memaddr_t *)&fat32_fat[cluster], fat32_fat_size, disk);
 }
 
 uint32_t fat32_find_free_sector(void)

@@ -1,5 +1,4 @@
 #include <fs/fat32.h>
-#include <fs.h>
 #include <display/vga.h>
 #include <lib/mem.h>
 #include <mem/heap.h>
@@ -58,7 +57,11 @@ static struct fat32_directory create_dot_dot_file(size_t previous_cluster)
     };
 }
 
-void fat32_create_empty_directory(struct disk_drive *disk, size_t cluster, size_t previous_cluster)
+void fat32_create_empty_directory(
+    struct disk_driver *disk,
+    size_t cluster,
+    size_t previous_cluster
+)
 {
     size_t nb_directories = 2;
     struct fat32_directory dot = create_dot_file(cluster);
@@ -72,11 +75,11 @@ void fat32_create_empty_directory(struct disk_drive *disk, size_t cluster, size_
     disk->write(buffer, cluster_lba, 1);
 }
 
-void fat32_init_root_directory(struct disk_drive *disk)
+void fat32_init_root_directory(struct disk_driver *disk)
 {
     size_t first_root_cluster = 0;
 
-    fat32_set_cluster(first_root_cluster, FAT32_END_OF_CLUSTER);
+    fat32_set_cluster(first_root_cluster, FAT32_END_OF_CLUSTER, disk);
     fat32_create_empty_directory(disk, first_root_cluster, first_root_cluster);
 }
 
@@ -93,7 +96,7 @@ size_t fat32_calc_nb_cluster(uint32_t cluster)
 
 static struct fat32_directory *fat32_get_directory(
     uint32_t cluster,
-    struct disk_drive *disk
+    struct disk_driver *disk
 )
 {
     size_t nb_clusters = fat32_calc_nb_cluster(cluster);
@@ -123,7 +126,7 @@ static size_t fat32_directory_size(struct fat32_directory *dirs)
  * @param   path    The path of the directory to list
  * @return  A list of strings containing the names of the files in the directory
 */
-char **fat32_list_dir(struct disk_drive *disk, char *path)
+char **fat32_list_dir(struct disk_driver *disk, char *path)
 {
     uint32_t root_cluster = 0;
     struct fat32_directory *current_directory = fat32_get_directory(root_cluster, disk);

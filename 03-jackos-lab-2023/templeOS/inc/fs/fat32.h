@@ -2,7 +2,7 @@
 #define __JOS_INC_FS_FAT32_H__
 
 #include <types.h>
-#include <disk/drive.h>
+#include <drivers/disk.h>
 
 #include <fs/fat32/header.h>
 #include <fs/fat32/calc.h>
@@ -15,7 +15,7 @@
  * @return  0 if everything is correct.
  * @return  -1 if it's FAT12 or FAT16.
 */
-int fat32_init(struct disk_drive *disk);
+int fat32_init(struct disk_driver *disk);
 
 /**
  * @brief   Determine the type of FAT that we have
@@ -31,6 +31,6 @@ uint8_t fat32_fat_type(size_t cluster_count);
  * @param   path    The path of the directory to list
  * @return  A list of strings containing the names of the files in the directory
 */
-char **fat32_list_dir(struct disk_drive *drive, char *path);
+char **fat32_list_dir(struct disk_driver *drive, char *path);
 
 #endif

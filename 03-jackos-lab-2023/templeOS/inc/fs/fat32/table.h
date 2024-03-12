@@ -3,6 +3,7 @@
 
 #include <types.h>
 #include <disk/ata.h>
+#include <drivers/disk.h>
 
 #define FAT32_FREE_CLUSTER      0x00000000
 #define FAT32_END_OF_CLUSTER    0xFFFFFFF8
@@ -19,7 +20,7 @@ void fat32_init_fat(
     size_t fat_sector_offset,
     size_t fat_size,
     size_t nb_fat,
-    struct disk_drive *disk
+    struct disk_driver *disk
 );
 
 /**
@@ -33,8 +34,13 @@ uint32_t fat32_find_free_sector(void);
  * @brief   Set a cluster in the FAT to the given value.
  * @param   cluster The index of the cluster to set.
  * @param   value   The value to set the cluster to.
+ * @param   disk    The disk drive.
 */
-void fat32_set_cluster(size_t cluster, uint32_t value);
+void fat32_set_cluster(
+    size_t cluster,
+    uint32_t value,
+    struct disk_driver *disk
+);
 
 /**
  * @brief   Get the lba address of a cluster in the FAT.

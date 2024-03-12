@@ -41,7 +41,7 @@ static int check_fat_version(void)
  * @return  -1 if it's FAT12 or FAT16.
  * @return  -2 if the disk is NULL.
 */
-int fat32_init(struct disk_drive *disk)
+int fat32_init(struct disk_driver *disk)
 {
     uint8_t boot_sector[512] = {0};
 
