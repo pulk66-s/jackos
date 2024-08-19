@@ -4,6 +4,7 @@
 typedef struct JOS_IR_binop_s JOS_IR_binop_t;
 typedef struct JOS_IR_node_s JOS_IR_node_t;
 typedef struct JOS_IR_s JOS_IR_t;
+typedef JOS_IR_node_t *(*JOS_IR_fn)(const char **str);
 
 struct JOS_IR_binop_s {
     char *op;

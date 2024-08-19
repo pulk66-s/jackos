@@ -5,7 +5,12 @@ SRC		= src/main.c				\
 		src/front/run.c				\
 		src/interpreter/launch.c	\
 		src/front/parser/number.c	\
-		src/front/parser/code.c
+		src/front/parser/code.c		\
+		src/front/parser/binop.c	\
+		src/front/parser/expr.c		\
+		src/front/parser/value.c	\
+		src/front/parser/logic.c
+
 OBJ		= $(SRC:.c=.o)
 NAME	= jos
 

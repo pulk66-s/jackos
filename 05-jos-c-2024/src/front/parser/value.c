@@ -1,0 +1,12 @@
+#include <stdlib.h>
+#include "front/parser.h"
+
+JOS_IR_node_t *parse_value(const char **str)
+{
+    return parse_or(str, (JOS_IR_fn[2]){ parse_number, NULL });
+}
+
+void destroy_value(JOS_IR_node_t *node)
+{
+    free(node);
+}
