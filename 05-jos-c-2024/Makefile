@@ -1,7 +1,9 @@
 CC		= gcc
 CFLAGS	= -W -Wall -Wextra -I./inc
-SRC		= src/main.c	\
-		src/files/read.c
+SRC		= src/main.c		\
+		src/files/read.c	\
+		src/front/run.c		\
+		src/interpreter/launch.c
 OBJ		= $(SRC:.c=.o)
 NAME	= jos
 
@@ -20,3 +22,6 @@ re: fclean all
 
 %.o: %.c
 	$(CC) $< -c -o $@ $(CFLAGS)
+
+testing:
+	$(MAKE) -C tests
