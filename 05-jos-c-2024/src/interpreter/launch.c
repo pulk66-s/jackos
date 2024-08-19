@@ -24,6 +24,25 @@ static void print_prompt(void)
     printf("> ");
 }
 
+static void print_JOS_IR(JOS_IR_node_t *node)
+{
+    switch (node->type) {
+        case JOS_IR_number:
+            printf("{ \"number\": %d }", node->value.number);
+            break;
+        case JOS_IR_binop:
+            printf("\"binop\": { \"left\": ");
+            print_JOS_IR(node->value.binop->left);
+            printf(", \"right\": ");
+            print_JOS_IR(node->value.binop->right);
+            printf("}\n");
+            break;
+        default:
+            fprintf(stderr, "Unknown JOS_IR type\n");
+            break;
+    }
+}
+
 static void interpretation(const char *str)
 {
     JOS_IR_node_t *node = create_JOS_IR(&str);
@@ -32,9 +51,7 @@ static void interpretation(const char *str)
         printf("NOO\n");
         return;
     }
-    if (node->type == JOS_IR_number) {
-        printf("%d\n", node->value.number);
-    }
+    print_JOS_IR(node);
 }
 
 int launch_interpreter(void)
