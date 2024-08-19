@@ -22,6 +22,7 @@ SRC		= src/main.c				\
 		src/front/parser/value.c	\
 		src/front/parser/logic.c	\
 		src/front/parser/node.c		\
+		src/front/parser/string.c	\
 		src/calc/code.c				\
 		src/calc/binop.c
 

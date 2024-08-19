@@ -10,10 +10,10 @@
 
 static char *get_input(void)
 {
-    char *line;
-    size_t read_size;
+    char *line = NULL;
+    size_t read_size = 0;
 
-    if (getline((char **)(&line), &read_size, stdin) < 0) {
+    if (getline(&line, &read_size, stdin) < 0) {
         fprintf(stderr, "Error while getting user input: %s\n", strerror(errno));
         return NULL;
     }

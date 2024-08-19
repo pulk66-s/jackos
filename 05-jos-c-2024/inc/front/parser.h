@@ -18,4 +18,6 @@ void destroy_value(JOS_IR_node_t *node);
 
 JOS_IR_node_t *parse_secondary_expr(const char **str);
 
+void parse_spaces(const char **str);
+
 #endif
