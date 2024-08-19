@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include "front.h"
 
 #define MAX_LINE_SIZE   255
 
@@ -23,17 +24,29 @@ static void print_prompt(void)
     printf("> ");
 }
 
+static void interpretation(const char *str)
+{
+    JOS_IR_node_t *node = create_JOS_IR(&str);
+
+    if (!node) {
+        printf("NOO\n");
+        return;
+    }
+    if (node->type == JOS_IR_number) {
+        printf("%d\n", node->value.number);
+    }
+}
+
 int launch_interpreter(void)
 {
-    bool exit = false;
     const char *input;
 
-    while (!exit) {
+    while (true) {
         print_prompt();
         input = get_input();
-        printf("%s", input);
         if (input[0] == 'q')
-            exit = true;
+            break;
+        interpretation(input);
     }
     return 0;
 }

@@ -1,8 +1,8 @@
 #ifndef __JL_FRONT_H__
 #define __JL_FRONT_H__
 
-#include "IR.h"
+#include "front/parser.h"
 
-JOS_IR *compile(const char *code);
+JOS_IR_node_t *create_JOS_IR(const char **content);
 
 #endif

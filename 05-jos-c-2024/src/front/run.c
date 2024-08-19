@@ -1,6 +1,7 @@
 #include "front.h"
+#include "IR.h"
 
-void create_IR(const char *code)
+JOS_IR_node_t *create_JOS_IR(const char **content)
 {
-    
+    return parse_code(content);
 }

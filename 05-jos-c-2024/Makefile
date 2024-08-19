@@ -1,9 +1,11 @@
 CC		= gcc
 CFLAGS	= -W -Wall -Wextra -I./inc
-SRC		= src/main.c		\
-		src/files/read.c	\
-		src/front/run.c		\
-		src/interpreter/launch.c
+SRC		= src/main.c				\
+		src/files/read.c			\
+		src/front/run.c				\
+		src/interpreter/launch.c	\
+		src/front/parser/number.c	\
+		src/front/parser/code.c
 OBJ		= $(SRC:.c=.o)
 NAME	= jos
 
