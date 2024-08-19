@@ -10,7 +10,7 @@
 
 static char *get_input(void)
 {
-    char *line = malloc(sizeof (char) * MAX_LINE_SIZE);
+    char *line;
     size_t read_size;
 
     if (getline((char **)(&line), &read_size, stdin) < 0) {
@@ -63,14 +63,19 @@ static void interpretation(const char *str)
 
 int launch_interpreter(void)
 {
-    const char *input;
+    char *input;
 
     while (true) {
         print_prompt();
         input = get_input();
-        if (input[0] == 'q')
+        if (!input)
             break;
+        if (input[0] == 'q') {
+            free(input);
+            break;
+        }
         interpretation(input);
+        free(input);
     }
     return 0;
 }

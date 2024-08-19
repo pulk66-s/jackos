@@ -52,6 +52,5 @@ void destroy_binop(JOS_IR_binop_t *binop)
     destroy_JOS_IR_node(binop->left);
     destroy_JOS_IR_node(binop->right);
     free(binop->op);
-    free(binop->left);
-    free(binop->right);
+    free(binop);
 }

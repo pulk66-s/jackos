@@ -1,5 +1,16 @@
+ifndef DEBUG
+DEBUG = 0
+endif
+
 CC		= gcc
-CFLAGS	= -W -Wall -Wextra -I./inc
+
+DEBUG_FLAGS	= -g3 -fsanitize=address
+CFLAGS		= -W -Wall -Wextra -I./inc
+
+ifeq ($(DEBUG), 1)
+CFLAGS += $(DEBUG_FLAGS)
+endif
+
 SRC		= src/main.c				\
 		src/files/read.c			\
 		src/front/run.c				\
