@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "front/parser.h"
+#include "front.h"
 
 static char *get_op(const char *str)
 {
@@ -45,4 +45,13 @@ JOS_IR_node_t *parse_binop(const char **str)
     if (op)
         free(op);
     return NULL;
+}
+
+void destroy_binop(JOS_IR_binop_t *binop)
+{
+    destroy_JOS_IR_node(binop->left);
+    destroy_JOS_IR_node(binop->right);
+    free(binop->op);
+    free(binop->left);
+    free(binop->right);
 }

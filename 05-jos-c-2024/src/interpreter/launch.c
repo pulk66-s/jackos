@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "front.h"
+#include "calc.h"
 
 #define MAX_LINE_SIZE   255
 
@@ -46,12 +47,18 @@ static void print_JOS_IR(JOS_IR_node_t *node)
 static void interpretation(const char *str)
 {
     JOS_IR_node_t *node = create_JOS_IR(&str);
+    JOS_calc_result res;
 
     if (!node) {
         printf("NOO\n");
         return;
     }
+    printf("{ \"debug_JOS_IR\": {\n");
     print_JOS_IR(node);
+    printf("}}\n");
+    res = calc_JOS_IR_node(node);
+    printf("%d\n", res);
+    destroy_JOS_IR_node(node);
 }
 
 int launch_interpreter(void)

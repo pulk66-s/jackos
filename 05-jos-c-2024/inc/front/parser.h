@@ -6,7 +6,10 @@
 
 JOS_IR_node_t *parse_code(const char **str);
 JOS_IR_node_t *parse_number(const char **str);
+
 JOS_IR_node_t *parse_binop(const char **str);
+void destroy_binop(JOS_IR_binop_t *binop);
+
 JOS_IR_node_t *parse_or(const char **str, JOS_IR_fn *funcs);
 
 JOS_IR_node_t *parse_value(const char **str);
