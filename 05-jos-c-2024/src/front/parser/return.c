@@ -4,7 +4,6 @@
 
 static JOS_IR_node_t *parse_return_value(const char **str)
 {
-    printf("*str %s\n", *str);
     return parse_or(str, (JOS_IR_fn[3]){ parse_third_expr, parse_value, NULL });
 }
 

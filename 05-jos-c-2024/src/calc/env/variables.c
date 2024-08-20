@@ -4,8 +4,8 @@
 #include "calc.h"
 
 static JOS_calc_env_variables_t *create_node(
-    enum JOS_calc_type_s type,
-    union JOS_calc_value_s value,
+    JOS_calc_type_t type,
+    JOS_calc_value_t *value,
     char *name
 ) {
     JOS_calc_env_variables_t *node = malloc(sizeof (JOS_calc_env_variables_t));
@@ -18,8 +18,8 @@ static JOS_calc_env_variables_t *create_node(
 
 void add_variable(
     JOS_calc_env_variables_t **variables,
-    enum JOS_calc_type_s type,
-    union JOS_calc_value_s value,
+    JOS_calc_type_t type,
+    JOS_calc_value_t *value,
     char *name
 ) {
     JOS_calc_env_variables_t *node = create_node(type, value, name);
@@ -35,4 +35,17 @@ JOS_calc_env_variables_t *get_variable(JOS_calc_env_variables_t **variables, cha
             return var;
     }
     return NULL;
+}
+
+bool set_variable(
+    JOS_calc_env_variables_t **variables,
+    char *name,
+    JOS_calc_value_t *value
+) {
+    JOS_calc_env_variables_t *variable = get_variable(variables, name);
+
+    if (!variable)
+        return false;
+    variable->value = value;
+    return true;
 }

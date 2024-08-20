@@ -5,6 +5,7 @@ typedef struct JOS_calc_env_s JOS_calc_env_t;
 typedef struct JOS_calc_env_variables_s JOS_calc_env_variables_t;
 typedef enum JOS_calc_type_s JOS_calc_type_t;
 typedef union JOS_calc_value_s JOS_calc_value_t;
+typedef struct JOS_calc_env_callable_s JOS_calc_env_callable_t;
 
 enum JOS_calc_type_s {
     JOS_calc_type_int
@@ -16,16 +17,29 @@ union JOS_calc_value_s {
 
 struct JOS_calc_env_variables_s {
     JOS_calc_type_t type;
-    JOS_calc_value_t value;
+    JOS_calc_value_t *value;
     char *name;
     JOS_calc_env_variables_t *next;
 };
 
-struct JOS_calc_env_s {
-    JOS_calc_env_variables_t *variables;
+struct JOS_calc_env_callable_s {
+    char *name;
+    JOS_IR_node_t **body;
+    JOS_calc_type_t type;
+    JOS_calc_env_variables_t *params;
+    JOS_calc_env_callable_t *next;
 };
 
-void add_variable(JOS_calc_env_variables_t **variables, enum JOS_calc_type_s type, union JOS_calc_value_s value, char *name);
+struct JOS_calc_env_s {
+    JOS_calc_env_variables_t *variables;
+    JOS_calc_env_callable_t *callables;
+};
+
+void add_variable(JOS_calc_env_variables_t **variables, JOS_calc_type_t type, JOS_calc_value_t *value, char *name);
 JOS_calc_env_variables_t *get_variable(JOS_calc_env_variables_t **variables, char *name);
+bool set_variable(JOS_calc_env_variables_t **variables, char *name, JOS_calc_value_t *value);
+
+void add_callable(JOS_calc_env_callable_t **callables, char *name, JOS_calc_type_t type, JOS_IR_node_t **body, JOS_calc_env_variables_t *params);
+JOS_calc_env_callable_t *get_callable(JOS_calc_env_callable_t **callables, char *name);
 
 #endif

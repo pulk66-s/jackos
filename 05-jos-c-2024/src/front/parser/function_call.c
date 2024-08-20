@@ -11,6 +11,7 @@ JOS_IR_node_t *parse_function_call(const char **str)
     JOS_IR_function_call_t *function_call;
     JOS_IR_node_t *res;
     JOS_IR_node_t **start_nodes, **args, *end_par;
+    size_t nb_args = 0;
 
     parse_spaces(str);
     start_nodes = parse_and(str, (JOS_IR_fn[3]){ parse_identifier, parse_open_par, NULL });
@@ -26,7 +27,12 @@ JOS_IR_node_t *parse_function_call(const char **str)
     if (!(function_call = malloc(sizeof (JOS_IR_function_call_t))))
         goto end_err_function_call;
     function_call->identifier = start_nodes[0]->value.identifier;
-    function_call->args = args;
+    for (; args[nb_args]; nb_args++);
+    nb_args = nb_args % 2 == 0 ? nb_args / 2 : nb_args / 2 + 1;
+    function_call->args = malloc(sizeof (JOS_IR_node_t *) * (nb_args + 1));
+    for (int i = 0; i < nb_args; i++)
+        function_call->args[i] = args[i * 2];
+    function_call->args[nb_args] = NULL;
     *res = (JOS_IR_node_t){ .type = JOS_IR_function_call, .value.function_call = function_call };
     return res;
 end_err_function_call:

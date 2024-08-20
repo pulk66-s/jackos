@@ -1,0 +1,40 @@
+#include <string.h>
+#include <stdlib.h>
+#include "IR.h"
+#include "calc.h"
+
+static JOS_calc_env_callable_t *create_node(
+    char *name,
+    JOS_calc_type_t type,
+    JOS_IR_node_t **body,
+    JOS_calc_env_variables_t *params
+) {
+    JOS_calc_env_callable_t *node = malloc(sizeof (JOS_calc_env_callable_t));
+
+    if (!node)
+        return NULL;
+    *node = (JOS_calc_env_callable_t){ .type=type, .body=body, .name=name, .next=NULL, .params=params };
+    return node;
+}
+
+void add_callable(
+    JOS_calc_env_callable_t **callables,
+    char *name,
+    JOS_calc_type_t type,
+    JOS_IR_node_t **body,
+    JOS_calc_env_variables_t *params
+) {
+    JOS_calc_env_callable_t *node = create_node(name, type, body, params);
+
+    node->next = *callables;
+    *callables = node;
+}
+
+JOS_calc_env_callable_t *get_callable(JOS_calc_env_callable_t **callables, char *name)
+{
+    for (JOS_calc_env_callable_t *var = *callables; var; var = var->next) {
+        if (strcmp(name, var->name) == 0)
+            return var;
+    }
+    return NULL;
+}

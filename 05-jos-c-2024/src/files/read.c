@@ -26,7 +26,6 @@ static char *read_file_object(FILE *file)
 
     buffer[size] = '\0';
     fread(buffer, 1, size, file);
-    printf("size %ld, buffer: %s\n", size, buffer);
     return buffer;
 }
 

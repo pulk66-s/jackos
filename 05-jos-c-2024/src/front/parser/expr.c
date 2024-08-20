@@ -33,7 +33,6 @@ static JOS_IR_node_t *parse_function_expr_line_kind(const char **str)
 
 JOS_IR_node_t *parse_function_expr(const char **str)
 {
-    printf("parse_function_expr str %s\n", *str);
     JOS_IR_node_t **nodes = parse_and(str, (JOS_IR_fn[3]){ parse_function_expr_line_kind, parse_semicolon, NULL });
 
     if (!nodes)

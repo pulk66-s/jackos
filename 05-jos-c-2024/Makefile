@@ -43,8 +43,13 @@ SRC		= src/main.c						\
 		src/calc/number.c					\
 		src/calc/variable_decl.c			\
 		src/calc/env/variables.c			\
+		src/calc/env/callables.c			\
 		src/calc/env.c						\
+		src/calc/type.c						\
 		src/calc/identifier.c				\
+		src/calc/function.c					\
+		src/calc/function_call.c			\
+		src/calc/return.c					\
 		src/debug/print.c
 
 OBJ		= $(SRC:.c=.o)
