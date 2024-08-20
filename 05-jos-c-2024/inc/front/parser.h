@@ -28,6 +28,8 @@ JOS_IR_node_t *parse_primary_expr(const char **str);
 JOS_IR_node_t *parse_secondary_expr(const char **str);
 JOS_IR_node_t *parse_function_expr(const char **str);
 
+JOS_IR_node_t *parse_return_expr(const char **str);
+
 void parse_spaces(const char **str);
 
 JOS_IR_identifier_t *get_identifier_string(const char **str);
@@ -46,5 +48,7 @@ JOS_IR_node_t *parse_close_bra(const char **str);
 JOS_IR_node_t *parse_comma(const char **str);
 JOS_IR_node_t *parse_equal(const char **str);
 JOS_IR_node_t *parse_semicolon(const char **str);
+
+JOS_IR_node_t *parse_return_keyword(const char **str);
 
 #endif

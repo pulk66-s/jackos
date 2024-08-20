@@ -5,6 +5,7 @@ typedef struct JOS_IR_binop_s JOS_IR_binop_t;
 typedef struct JOS_IR_node_s JOS_IR_node_t;
 typedef struct JOS_IR_function_s JOS_IR_function_t;
 typedef struct JOS_IR_variable_decl_s JOS_IR_variable_decl_t;
+typedef struct JOS_IR_function_return_s JOS_IR_function_return_t;
 typedef struct JOS_IR_s JOS_IR_t;
 
 typedef char * JOS_IR_type_t;
@@ -31,6 +32,10 @@ struct JOS_IR_function_s {
     JOS_IR_node_t **body;
 };
 
+struct JOS_IR_function_return_s {
+
+};
+
 struct JOS_IR_node_s {
     enum JOS_IR_type {
         JOS_IR_number,
@@ -39,7 +44,9 @@ struct JOS_IR_node_s {
         JOS_IR_identifier,
         JOS_IR_type,
         JOS_IR_char,
-        JOS_IR_variable_decl
+        JOS_IR_variable_decl,
+        JOS_IR_return,
+        JOS_IR_keyword
     } type;
     union JOS_IR_NODE {
         JOS_IR_binop_t *binop;
@@ -49,6 +56,8 @@ struct JOS_IR_node_s {
         JOS_IR_variable_decl_t *variable_decl;
         JOS_IR_type_t *type;
         JOS_IR_char_t *c;
+        char *keyword;
+        JOS_IR_node_t *expr;
     } value;
 };
 

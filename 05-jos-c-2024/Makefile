@@ -35,6 +35,8 @@ SRC		= src/main.c					\
 		src/front/parser/type.c			\
 		src/front/parser/char.c			\
 		src/front/parser/variable.c		\
+		src/front/parser/return.c		\
+		src/front/parser/keyword.c		\
 		src/calc/code.c					\
 		src/calc/binop.c				\
 		src/debug/print.c

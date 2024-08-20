@@ -43,8 +43,15 @@ static void print_function(JOS_IR_function_t *function)
         if (function->body[i + 1])
             printf(", ");
     }
-    printf("] },");
+    printf(" ] },");
 
+}
+
+static void print_return(JOS_IR_node_t *expr)
+{
+    printf("\"return\": { ");
+    print_JOS_IR(expr);
+    printf(" },");
 }
 
 void print_JOS_IR(JOS_IR_node_t *node)
@@ -56,6 +63,8 @@ void print_JOS_IR(JOS_IR_node_t *node)
             return print_binop(node->value.binop);
         case JOS_IR_function:
             return print_function(node->value.function);
+        case JOS_IR_return:
+            return print_return(node->value.expr);
         default:
             fprintf(stderr, "Unknown JOS_IR type\n");
             break;
