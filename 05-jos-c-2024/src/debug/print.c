@@ -65,6 +65,15 @@ static void print_identifier(JOS_IR_identifier_t *identifier)
     printf("{ \"identifier\": \"%s\" }", *identifier);
 }
 
+static void print_function_call(JOS_IR_function_call_t *function_call)
+{
+    printf("{ \"function_call\": \"name\": \"%s\", ", *function_call->identifier);
+    printf("\"args\": [ ");
+    for (int i = 0; function_call->args[i]; i++)
+        print_JOS_IR(function_call->args[i]);
+    printf(" ] }");
+}
+
 void print_JOS_IR(JOS_IR_node_t *node)
 {
     switch (node->type) {
@@ -80,6 +89,8 @@ void print_JOS_IR(JOS_IR_node_t *node)
             return print_variable_decl(node->value.variable_decl);
         case JOS_IR_identifier:
             return print_identifier(node->value.identifier);
+        case JOS_IR_function_call:
+            return print_function_call(node->value.function_call);
         default:
             fprintf(stderr, "Unknown JOS_IR type\n");
             break;

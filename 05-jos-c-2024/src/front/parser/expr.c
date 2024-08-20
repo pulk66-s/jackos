@@ -17,7 +17,13 @@ JOS_IR_node_t *parse_secondary_expr(const char **str)
 JOS_IR_node_t *parse_third_expr(const char **str)
 {
     parse_spaces(str);
-    return parse_or(str, (JOS_IR_fn[2]){ parse_binop, NULL });
+    return parse_or(str, (JOS_IR_fn[3]){ parse_function_call, parse_binop, NULL });
+}
+
+JOS_IR_node_t *parse_rvalue_expr(const char **str)
+{
+    parse_spaces(str);
+    return parse_or(str, (JOS_IR_fn[3]){ parse_third_expr, parse_value, NULL });
 }
 
 static JOS_IR_node_t *parse_function_expr_line_kind(const char **str)

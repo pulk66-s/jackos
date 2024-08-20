@@ -1,0 +1,46 @@
+#include <stdlib.h>
+#include "front/parser.h"
+
+static JOS_IR_node_t **parse_function_call_args(const char **str)
+{
+    return parse_many_loops(str, (JOS_IR_fn[3]){ parse_rvalue_expr, parse_comma, NULL });
+}
+
+JOS_IR_node_t *parse_function_call(const char **str)
+{
+    JOS_IR_function_call_t *function_call;
+    JOS_IR_node_t *res;
+    JOS_IR_node_t **start_nodes, **args, *end_par;
+
+    parse_spaces(str);
+    start_nodes = parse_and(str, (JOS_IR_fn[3]){ parse_identifier, parse_open_par, NULL });
+    if (!start_nodes)
+        goto err_end;
+    if (!(args = parse_function_call_args(str)))
+        goto err_end_args;
+    parse_spaces(str);
+    if (!(end_par = parse_close_par(str)))
+        goto err_end_close_par;
+    if (!(res = malloc(sizeof (JOS_IR_node_t))))
+        goto end_err_res;
+    if (!(function_call = malloc(sizeof (JOS_IR_function_call_t))))
+        goto end_err_function_call;
+    function_call->identifier = start_nodes[0]->value.identifier;
+    function_call->args = args;
+    *res = (JOS_IR_node_t){ .type = JOS_IR_function_call, .value.function_call = function_call };
+    return res;
+end_err_function_call:
+    free(res);
+end_err_res:
+    free(end_par);
+err_end_close_par:
+    for (int i = 0; args[i]; i++)
+        free(args[i]);
+    free(args);
+err_end_args:
+    for (int i = 0; start_nodes[i]; i++)
+        free(start_nodes[i]);
+    free(start_nodes);
+err_end:
+    return NULL;
+}

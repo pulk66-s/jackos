@@ -11,6 +11,8 @@ JOS_IR_node_t *parse_number(const char **str);
 JOS_IR_node_t *parse_function(const char **str);
 void destroy_function(JOS_IR_function_t *fn);
 
+JOS_IR_node_t *parse_function_call(const char **str);
+
 JOS_IR_node_t *parse_binop(const char **str);
 void destroy_binop(JOS_IR_binop_t *binop);
 
@@ -27,6 +29,7 @@ void destroy_value(JOS_IR_node_t *node);
 JOS_IR_node_t *parse_primary_expr(const char **str);
 JOS_IR_node_t *parse_secondary_expr(const char **str);
 JOS_IR_node_t *parse_third_expr(const char **str);
+JOS_IR_node_t *parse_rvalue_expr(const char **str);
 JOS_IR_node_t *parse_function_expr(const char **str);
 
 JOS_IR_node_t *parse_return_expr(const char **str);
