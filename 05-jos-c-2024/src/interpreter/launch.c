@@ -26,10 +26,10 @@ static void print_prompt(void)
     printf("> ");
 }
 
-static void interpretation(const char *str)
+static void interpretation(const char *str, JOS_calc_env_t *env)
 {
     JOS_IR_node_t *node = create_JOS_IR(&str);
-    JOS_calc_result res;
+    JOS_calc_result_t res;
 
     if (!node) {
         printf("NOO\n");
@@ -38,15 +38,20 @@ static void interpretation(const char *str)
     printf("{ \"debug_JOS_IR\": \n");
     print_JOS_IR(node);
     printf("\n}\n");
-    res = calc_JOS_IR_node(node);
-    printf("%d\n", res);
+    res = calc_JOS_IR_node(node, env);
+    if (res.error)
+        fprintf(stderr, "err: %s\n", res.err_string);
+    else
+        printf("%d\n", res.res);
     destroy_JOS_IR_node(node);
 }
 
 int launch_interpreter(void)
 {
     char *input;
+    JOS_calc_env_t *env = malloc(sizeof(JOS_calc_env_t));
 
+    memset(env, 0, sizeof(JOS_calc_env_t));
     while (true) {
         print_prompt();
         input = get_input();
@@ -56,7 +61,7 @@ int launch_interpreter(void)
             free(input);
             break;
         }
-        interpretation(input);
+        interpretation(input, env);
         free(input);
     }
     return 0;

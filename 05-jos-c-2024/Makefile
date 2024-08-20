@@ -40,6 +40,11 @@ SRC		= src/main.c						\
 		src/front/parser/function_call.c	\
 		src/calc/code.c						\
 		src/calc/binop.c					\
+		src/calc/number.c					\
+		src/calc/variable_decl.c			\
+		src/calc/env/variables.c			\
+		src/calc/env.c						\
+		src/calc/identifier.c				\
 		src/debug/print.c
 
 OBJ		= $(SRC:.c=.o)
