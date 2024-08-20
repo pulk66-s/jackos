@@ -14,15 +14,13 @@ static JOS_IR_variable_decl_t **parse_params(const char **str)
     if (!(params_content = parse_many_loops(str, (JOS_IR_fn[3]){ parse_variable_decl, parse_comma, NULL })))
         goto err_end_params;
     for (; params_content[nb_decls]; nb_decls++);
-    printf("nb_decls %ld\n", nb_decls);
-    nb_decls /= 2;
-    printf("nb_decls %ld\n", nb_decls);
+    nb_decls = nb_decls % 2 == 0 ? nb_decls / 2 : nb_decls / 2 + 1;
     if (!(close_par = parse_close_par(str)))
         goto err_end_close_par;
     if (!(decls = malloc(sizeof(JOS_IR_variable_decl_t *) * (nb_decls + 1))))
         goto err_end_decls;
     decls[nb_decls] = NULL;
-    for (int i = 0; params_content[i]; i)
+    for (int i = 0; i < nb_decls; i++)
         decls[i] = params_content[i * 2]->value.variable_decl;
     return decls;
 err_end_decls:

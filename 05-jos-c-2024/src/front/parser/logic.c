@@ -56,21 +56,17 @@ JOS_IR_node_t **parse_many_loops(const char **str, JOS_IR_fn *funcs)
     while (true) {
         saved_ptr = *str;
         parse_spaces(str);
-        printf("nb_funcs %ld, size %ld, (%s)\n", nb_funcs, size, *str);
         if (!(res = funcs[(size - 1) % nb_funcs](str))) {
             *str = saved_ptr;
             break;
         }
-        printf("pass\n");
         results[size - 1] = res;
         size++;
-        realloc(results, sizeof(JOS_IR_node_t *) * size);
+        results = realloc(results, sizeof(JOS_IR_node_t *) * size);
     }
-    printf("size %ld\n", size);
     results[size - 1] = NULL;
     int test_size = 0;
     for (; results[test_size]; test_size++);
-    printf("test size %d\n", test_size);
     return results;
 }
 

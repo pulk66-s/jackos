@@ -26,18 +26,14 @@ JOS_IR_node_t *parse_variable_decl(const char **str)
     *node = (JOS_IR_node_t){ .type=JOS_IR_variable_decl, .value.variable_decl=decl };
     return node;
 err_decl:
-    printf("err_decl\n");
     for (int i = 0; assign_infos[i]; i++)
         free(assign_infos[i]);
     free(assign_infos);
-    printf("err_assign_infos\n");
     for (int i = 0; decl_infos[i]; i++)
         free(decl_infos[i]);
     free(decl_infos);
 err_decl_infos:
-    printf("err_decl_infos\n");
     free(node);
 err_end:
-    printf("err_end\n");
     return NULL;
 }
