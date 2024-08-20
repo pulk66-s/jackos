@@ -44,7 +44,7 @@ err_end:
 
 JOS_IR_node_t **parse_many_loops(const char **str, JOS_IR_fn *funcs)
 {
-    char *saved_ptr = NULL;
+    const char *saved_ptr = NULL;
     size_t nb_funcs = 0;
     size_t size = 1;
     JOS_IR_node_t **results = malloc(sizeof(JOS_IR_node_t *) * size);
@@ -84,7 +84,7 @@ JOS_IR_node_t **parse_many(const char **str, JOS_IR_fn func)
             break;
         results[size] = res;
         size++;
-        realloc(results, sizeof(JOS_IR_node_t) * (size + 1));
+        results = realloc(results, sizeof(JOS_IR_node_t) * (size + 1));
     }
     results[size] = NULL;
     return results;

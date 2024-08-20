@@ -28,6 +28,7 @@ struct JOS_IR_function_s {
     JOS_IR_identifier_t *type;
     JOS_IR_type_t *name;
     JOS_IR_variable_decl_t **params;
+    JOS_IR_node_t **body;
 };
 
 struct JOS_IR_node_s {

@@ -61,3 +61,10 @@ JOS_IR_node_t *parse_equal(const char **str)
         return NULL;
     return create_node(str, '=');
 }
+
+JOS_IR_node_t *parse_semicolon(const char **str)
+{
+    if (**str != ';')
+        return NULL;
+    return create_node(str, ';');
+}

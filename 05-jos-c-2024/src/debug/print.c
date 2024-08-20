@@ -36,6 +36,13 @@ static void print_function(JOS_IR_function_t *function)
         if (function->params[i + 1])
             printf(", ");
     }
+    printf(" ], ");
+    printf("\"body\": [ ");
+    for (int i = 0; function->body[i]; i++) {
+        print_JOS_IR(function->body[i]);
+        if (function->body[i + 1])
+            printf(", ");
+    }
     printf("] },");
 
 }
