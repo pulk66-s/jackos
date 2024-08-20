@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include "front.h"
 
@@ -21,6 +22,11 @@ static char *get_op(const char **str)
     }
 }
 
+static JOS_IR_node_t *parse_binop_right_value(const char **str)
+{
+    return parse_or(str, (JOS_IR_fn[3]){ parse_secondary_expr, parse_value, NULL });
+}
+
 JOS_IR_node_t *parse_binop(const char **str)
 {
     JOS_IR_node_t *left, *right, *res;
@@ -31,8 +37,7 @@ JOS_IR_node_t *parse_binop(const char **str)
     parse_spaces(str);
     if (!(op = get_op(str)))
         goto end_op;
-    right = parse_or(str, (JOS_IR_fn[3]){ parse_secondary_expr, parse_value, NULL });
-    if (!right)
+    if (!(right = parse_binop_right_value(str)))
         goto end_right;
 
     JOS_IR_binop_t *binop = malloc(sizeof(JOS_IR_binop_t));
@@ -43,11 +48,9 @@ JOS_IR_node_t *parse_binop(const char **str)
     res->value.binop = binop;
     return res;
 end_right:
-    if (op)
-        free(op);
+    free(op);
 end_op:
-    if (left)
-        destroy_value(left);
+    destroy_value(left);
 end_left:
     return NULL;
 }
