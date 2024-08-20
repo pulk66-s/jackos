@@ -46,22 +46,18 @@ static JOS_IR_node_t **parse_function_body(const char **str)
     parse_spaces(str);
     if (!(lines = parse_many(str, parse_function_expr)))
         goto err_body;
-    printf("str %s\n", *str);
     if (!(close_bra = parse_close_bra(str)))
         goto err_close_bra;
     free(open_bra);
     free(close_bra);
     return lines;
 err_close_bra:
-    printf("err_close_bra\n");
     for (int i = 0; lines[i]; i++)
         free(lines[i]);
     free(lines);
 err_body:
-    printf("err_body\n");
     free(open_bra);
 err_end:
-    printf("err_end\n");
     return NULL;
 }
 

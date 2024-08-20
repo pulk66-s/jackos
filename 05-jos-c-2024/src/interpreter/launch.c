@@ -35,9 +35,9 @@ static void interpretation(const char *str)
         printf("NOO\n");
         return;
     }
-    printf("{ \"debug_JOS_IR\": {\n");
+    printf("{ \"debug_JOS_IR\": \n");
     print_JOS_IR(node);
-    printf("\n}}\n");
+    printf("\n}\n");
     res = calc_JOS_IR_node(node);
     printf("%d\n", res);
     destroy_JOS_IR_node(node);

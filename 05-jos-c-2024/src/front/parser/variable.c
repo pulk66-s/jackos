@@ -4,7 +4,7 @@
 
 JOS_IR_node_t *parse_variable_body(const char **str)
 {
-    return parse_or(str, (JOS_IR_fn[3]){ parse_secondary_expr, parse_value, NULL });
+    return parse_or(str, (JOS_IR_fn[3]){ parse_third_expr, parse_value, NULL });
 }
 
 JOS_IR_node_t *parse_variable_decl(const char **str)
@@ -23,6 +23,8 @@ JOS_IR_node_t *parse_variable_decl(const char **str)
     if (!(decl = malloc(sizeof(JOS_IR_variable_decl_t))))
         goto err_decl;
     *decl = (JOS_IR_variable_decl_t){ .type=decl_infos[0]->value.type, .name=decl_infos[1]->value.identifier };
+    if (assign_infos)
+        decl->value = assign_infos[1];
     *node = (JOS_IR_node_t){ .type=JOS_IR_variable_decl, .value.variable_decl=decl };
     return node;
 err_decl:

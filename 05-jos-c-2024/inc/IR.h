@@ -18,6 +18,7 @@ typedef JOS_IR_node_t *(*JOS_IR_fn)(const char **str);
 struct JOS_IR_variable_decl_s {
     JOS_IR_type_t *type;
     JOS_IR_identifier_t *name;
+    JOS_IR_node_t *value;
 };
 
 struct JOS_IR_binop_s {

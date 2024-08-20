@@ -11,12 +11,18 @@ JOS_IR_node_t *parse_primary_expr(const char **str)
 JOS_IR_node_t *parse_secondary_expr(const char **str)
 {
     parse_spaces(str);
+    return parse_or(str, (JOS_IR_fn[2]){ parse_variable_decl, NULL });
+}
+
+JOS_IR_node_t *parse_third_expr(const char **str)
+{
+    parse_spaces(str);
     return parse_or(str, (JOS_IR_fn[2]){ parse_binop, NULL });
 }
 
 static JOS_IR_node_t *parse_function_expr_line_kind(const char **str)
 {
-    return parse_or(str, (JOS_IR_fn[5]){ parse_return_expr, parse_return_expr, parse_secondary_expr, parse_value, NULL });
+    return parse_or(str, (JOS_IR_fn[5]){ parse_return_expr, parse_secondary_expr, parse_third_expr, parse_value, NULL });
 }
 
 JOS_IR_node_t *parse_function_expr(const char **str)
