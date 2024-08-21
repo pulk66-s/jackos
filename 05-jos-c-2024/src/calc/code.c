@@ -17,7 +17,7 @@ JOS_calc_result_t calc_JOS_IR_node(JOS_IR_node_t *node, JOS_calc_env_t *env)
         case JOS_IR_function:
             return calc_JOS_IR_function(node->value.function, env);
         case JOS_IR_return:
-            return calc_JOS_IR_return(node->value.expr, env);
+            return calc_JOS_IR_return(node->value.ret, env);
         case JOS_IR_function_call:
             return calc_JOS_IR_function_call(node->value.function_call, env);
         default:

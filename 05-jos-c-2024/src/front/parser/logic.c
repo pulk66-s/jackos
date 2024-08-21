@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "front/parser.h"
+#include "front.h"
 
 JOS_IR_node_t *parse_or(const char **str, JOS_IR_fn *funcs)
 {
@@ -37,8 +37,9 @@ JOS_IR_node_t **parse_and(const char **str, JOS_IR_fn *funcs)
 err_end:
     for (int i = 0; i < size; i++) {
         if (results[i])
-            free(results[i]);
+            destroy_JOS_IR_node(results[i]);
     }
+    free(results);
     return NULL;
 }
 

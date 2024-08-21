@@ -67,5 +67,6 @@ int launch_interpreter(void)
         interpretation(input, env);
         free(input);
     }
+    destroy_env(env);
     return 0;
 }

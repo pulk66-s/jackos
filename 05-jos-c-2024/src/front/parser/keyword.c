@@ -32,3 +32,9 @@ JOS_IR_node_t *parse_return_keyword(const char **str)
 {
     return parse_keyword(str, "return");
 }
+
+void destroy_keyword(char *keyword)
+{
+    if (keyword)
+        free(keyword);
+}

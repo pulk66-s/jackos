@@ -6,6 +6,7 @@ typedef struct JOS_IR_node_s JOS_IR_node_t;
 typedef struct JOS_IR_function_s JOS_IR_function_t;
 typedef struct JOS_IR_variable_decl_s JOS_IR_variable_decl_t;
 typedef struct JOS_IR_function_call_s JOS_IR_function_call_t;
+typedef JOS_IR_node_t JOS_IR_return_t;
 typedef struct JOS_IR_s JOS_IR_t;
 
 typedef char * JOS_IR_type_t;
@@ -60,7 +61,7 @@ struct JOS_IR_node_s {
         JOS_IR_type_t *type;
         JOS_IR_char_t *c;
         char *keyword;
-        JOS_IR_node_t *expr;
+        JOS_IR_return_t *ret;
         JOS_IR_function_call_t *function_call;
     } value;
 };

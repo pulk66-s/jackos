@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "front/parser.h"
+#include "front.h"
 
 static JOS_IR_node_t **parse_function_call_args(const char **str)
 {
@@ -34,6 +34,8 @@ JOS_IR_node_t *parse_function_call(const char **str)
         function_call->args[i] = args[i * 2];
     function_call->args[nb_args] = NULL;
     *res = (JOS_IR_node_t){ .type = JOS_IR_function_call, .value.function_call = function_call };
+    destroy_JOS_IR_node(start_nodes[1]);
+    free(start_nodes);
     return res;
 end_err_function_call:
     free(res);
@@ -49,4 +51,15 @@ err_end_args:
     free(start_nodes);
 err_end:
     return NULL;
+}
+
+void destroy_function_call(JOS_IR_function_call_t *call)
+{
+    if (!call)
+        return;
+    destroy_identifier(call->identifier);
+    for (int i = 0; call->args[i]; i++)
+        destroy_JOS_IR_node(call->args[i]);
+    free(call->args);
+    free(call);
 }

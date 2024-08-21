@@ -18,3 +18,10 @@ JOS_calc_env_t *copy_env(JOS_calc_env_t *env)
     copy_callables(env, &new->callables);
     return new;
 }
+
+void destroy_env(JOS_calc_env_t *env)
+{
+    destroy_callables(&env->callables);
+    destroy_variables(&env->variables);
+    free(env);
+}

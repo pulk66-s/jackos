@@ -84,7 +84,7 @@ void print_JOS_IR(JOS_IR_node_t *node)
         case JOS_IR_function:
             return print_function(node->value.function);
         case JOS_IR_return:
-            return print_return(node->value.expr);
+            return print_return(node->value.ret);
         case JOS_IR_variable_decl:
             return print_variable_decl(node->value.variable_decl);
         case JOS_IR_identifier:

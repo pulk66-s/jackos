@@ -41,13 +41,16 @@ bool set_variable(JOS_calc_env_variables_t **variables, char *name, JOS_calc_val
 void copy_variables(JOS_calc_env_t *env, JOS_calc_env_variables_t **variables);
 JOS_calc_env_variables_t *empty_variables(void);
 void print_variables(JOS_calc_env_variables_t **variables);
+void destroy_variables(JOS_calc_env_variables_t **variables);
 
 void add_callable(JOS_calc_env_callable_t **callables, char *name, JOS_calc_type_t type, JOS_IR_node_t **body, JOS_calc_env_variables_t *params);
 JOS_calc_env_callable_t *get_callable(JOS_calc_env_callable_t **callables, char *name);
 void copy_callables(JOS_calc_env_t *env, JOS_calc_env_callable_t **callables);
 JOS_calc_env_callable_t *empty_callables(void);
+void destroy_callables(JOS_calc_env_callable_t **callables);
 
 JOS_calc_env_t *new_env(void);
 JOS_calc_env_t *copy_env(JOS_calc_env_t *env);
+void destroy_env(JOS_calc_env_t *env);
 
 #endif

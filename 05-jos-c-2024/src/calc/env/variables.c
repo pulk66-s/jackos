@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "IR.h"
 #include "calc.h"
+#include "front.h"
 
 static JOS_calc_env_variables_t *create_node(
     JOS_calc_type_t type,
@@ -78,4 +79,18 @@ void print_variables(JOS_calc_env_variables_t **variables)
     printf("=== printing variables\n");
     for (JOS_calc_env_variables_t *tmp = *variables; tmp; tmp = tmp->next)
         print_variable(tmp);
+}
+
+static void destroy_variable(JOS_calc_env_variables_t *variable)
+{
+    free(variable->name);
+    free(variable->value);
+}
+
+void destroy_variables(JOS_calc_env_variables_t **variables)
+{
+    for (JOS_calc_env_variables_t *tmp = *variables, *next; tmp; tmp = next) {
+        next = tmp->next;
+        destroy_variable(tmp);
+    }
 }

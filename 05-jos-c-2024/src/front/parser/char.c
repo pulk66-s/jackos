@@ -68,3 +68,8 @@ JOS_IR_node_t *parse_semicolon(const char **str)
         return NULL;
     return create_node(str, ';');
 }
+
+void destroy_char(JOS_IR_char_t *c)
+{
+    free(c);
+}

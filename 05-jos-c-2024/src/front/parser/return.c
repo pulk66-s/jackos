@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "front/parser.h"
+#include "front.h"
 
 static JOS_IR_node_t *parse_return_value(const char **str)
 {
@@ -17,7 +17,7 @@ JOS_IR_node_t *parse_return_expr(const char **str)
     expr = nodes[1];
     if (!(res = malloc(sizeof (JOS_IR_node_t))))
         goto err_res;
-    *res = (JOS_IR_node_t){ .type = JOS_IR_return, .value.expr = expr };
+    *res = (JOS_IR_node_t){ .type = JOS_IR_return, .value.ret = expr };
     return res;
 err_res:
     for (int i = 0; nodes[i]; i++)
@@ -25,4 +25,9 @@ err_res:
     free(nodes);
 err_end:
     return NULL;
+}
+
+void destroy_return(JOS_IR_return_t *ret)
+{
+    destroy_JOS_IR_node(ret);
 }

@@ -24,7 +24,7 @@ JOS_IR_identifier_t *get_identifier_string(const char **str)
 
     parse_spaces(str);
     if (!is_identifier_first_letter(**str))
-        return NULL;
+        goto err_end;
     for (; is_identifier_letter((*str)[end_letter]); end_letter++);
     if ((res = malloc(sizeof(JOS_IR_identifier_t))) == NULL)
         goto err_end;
@@ -58,7 +58,8 @@ err_end:
     return NULL;
 }
 
-void destroy_identifier(char *identifier)
+void destroy_identifier(JOS_IR_identifier_t *identifier)
 {
+    free(*identifier);
     free(identifier);
 }

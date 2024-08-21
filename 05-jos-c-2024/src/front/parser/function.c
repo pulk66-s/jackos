@@ -104,7 +104,7 @@ void destroy_function(JOS_IR_function_t *fn)
     free(fn->name);
     for (int i = 0; fn->params[i]; i++) {
         if (fn->params[i])
-            free(fn->params[i]);
+            destroy_variable_decl(fn->params[i]);
     }
     free(fn->params);
     free(fn->type);

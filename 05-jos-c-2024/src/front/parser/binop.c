@@ -50,7 +50,7 @@ JOS_IR_node_t *parse_binop(const char **str)
 end_right:
     free(op);
 end_op:
-    destroy_value(left);
+    destroy_JOS_IR_node(left);
 end_left:
     return NULL;
 }

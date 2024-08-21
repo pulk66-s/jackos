@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "IR.h"
 #include "calc.h"
+#include "front.h"
 
 static JOS_calc_env_callable_t *create_node(
     char *name,
@@ -48,4 +49,21 @@ void copy_callables(JOS_calc_env_t *env, JOS_calc_env_callable_t **callables)
 JOS_calc_env_callable_t *empty_callables(void)
 {
     return NULL;
+}
+
+static void destroy_callable(JOS_calc_env_callable_t *callable)
+{
+    free(callable->name);
+    destroy_variables(&callable->params);
+    for (int i = 0; callable->body[i]; i++)
+        destroy_JOS_IR_node(callable->body[i]);
+    free(callable->body);
+}
+
+void destroy_callables(JOS_calc_env_callable_t **callables)
+{
+    for (JOS_calc_env_callable_t *tmp = *callables, *next; tmp; tmp = next) {
+        next = tmp->next;
+        destroy_callable(tmp);
+    }
 }

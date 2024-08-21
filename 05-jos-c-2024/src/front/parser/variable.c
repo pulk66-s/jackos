@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "front/parser.h"
+#include "front.h"
 
 JOS_IR_node_t *parse_variable_body(const char **str)
 {
@@ -38,4 +38,15 @@ err_decl_infos:
     free(node);
 err_end:
     return NULL;
+}
+
+void destroy_variable_decl(JOS_IR_variable_decl_t *decl)
+{
+    if (!decl)
+        return;
+    destroy_type(decl->type);
+    destroy_identifier(decl->name);
+    if (decl->value)
+        destroy_JOS_IR_node(decl->value);
+    free(decl);
 }
