@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "calc.h"
@@ -12,16 +13,17 @@ static JOS_calc_result_t calc_body(JOS_calc_env_callable_t *callable, JOS_calc_e
         if (res.ret)
             return res;
     }
-    return (JOS_calc_result_t){ .env=env, .err_string=NULL, .error=false, .res=0, .ret=false };
+    return calc_result(0, env);
 }
 
 JOS_calc_result_t calc_JOS_IR_function_call(JOS_IR_function_call_t *call, JOS_calc_env_t *env)
 {
     JOS_calc_env_callable_t *callable = get_callable(&env->callables, *call->identifier);
     JOS_calc_env_variables_t *params;
+    JOS_calc_env_t *function_env = new_env();
 
     if (!callable)
-        return (JOS_calc_result_t){ .env=env, .err_string=strdup("Error finding the function"), .error=true, .res=0 };
+        return calc_err("Error finding the function", env);
     params = callable->params;
     for (int i = 0; call->args[i]; i++) {
         JOS_calc_result_t arg_res;
@@ -33,9 +35,10 @@ JOS_calc_result_t calc_JOS_IR_function_call(JOS_IR_function_call_t *call, JOS_ca
         if (arg_res.error)
             return arg_res;
         value->number = arg_res.res;
-        if (!set_variable(&env->variables, params->name, value))
-            add_variable(&env->variables, JOS_calc_type_int, value, params->name);
+        if (!set_variable(&function_env->variables, params->name, value))
+            add_variable(&function_env->variables, JOS_calc_type_int, value, params->name);
         params = params->next;
     }
-    return calc_body(callable, env);
+    copy_callables(function_env, &env->callables);
+    return calc_body(callable, function_env);
 }

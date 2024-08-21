@@ -38,3 +38,14 @@ JOS_calc_env_callable_t *get_callable(JOS_calc_env_callable_t **callables, char 
     }
     return NULL;
 }
+
+void copy_callables(JOS_calc_env_t *env, JOS_calc_env_callable_t **callables)
+{
+    for (JOS_calc_env_callable_t *tmp = *callables; tmp; tmp = tmp->next)
+        add_callable(&env->callables, tmp->name, tmp->type, tmp->body, tmp->params);
+}
+
+JOS_calc_env_callable_t *empty_callables(void)
+{
+    return NULL;
+}

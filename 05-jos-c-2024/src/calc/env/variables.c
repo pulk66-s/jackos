@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "IR.h"
@@ -23,9 +24,15 @@ void add_variable(
     char *name
 ) {
     JOS_calc_env_variables_t *node = create_node(type, value, name);
+    JOS_calc_env_variables_t *tmp = *variables;
 
-    node->next = *variables;
-    *variables = node;
+    if (!tmp) {
+        *variables = node;
+        return;
+    }
+    node->next = NULL;
+    for (; tmp->next; tmp = tmp->next);
+    tmp->next = node;
 }
 
 JOS_calc_env_variables_t *get_variable(JOS_calc_env_variables_t **variables, char *name)
@@ -48,4 +55,27 @@ bool set_variable(
         return false;
     variable->value = value;
     return true;
+}
+
+void copy_variables(JOS_calc_env_t *env, JOS_calc_env_variables_t **variables)
+{
+    for (JOS_calc_env_variables_t *tmp = *variables; tmp; tmp = tmp->next)
+        add_variable(&env->variables, tmp->type, tmp->value, tmp->name);
+}
+
+JOS_calc_env_variables_t *empty_variables(void)
+{
+    return NULL;
+}
+
+void print_variable(JOS_calc_env_variables_t *variables)
+{
+    printf("var name %s\n", variables->name);
+}
+
+void print_variables(JOS_calc_env_variables_t **variables)
+{
+    printf("=== printing variables\n");
+    for (JOS_calc_env_variables_t *tmp = *variables; tmp; tmp = tmp->next)
+        print_variable(tmp);
 }

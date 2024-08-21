@@ -30,7 +30,7 @@ JOS_IR_node_t *parse_function_call(const char **str)
     for (; args[nb_args]; nb_args++);
     nb_args = nb_args % 2 == 0 ? nb_args / 2 : nb_args / 2 + 1;
     function_call->args = malloc(sizeof (JOS_IR_node_t *) * (nb_args + 1));
-    for (int i = 0; i < nb_args; i++)
+    for (size_t i = 0; i < nb_args; i++)
         function_call->args[i] = args[i * 2];
     function_call->args[nb_args] = NULL;
     *res = (JOS_IR_node_t){ .type = JOS_IR_function_call, .value.function_call = function_call };

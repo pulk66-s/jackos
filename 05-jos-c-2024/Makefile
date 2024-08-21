@@ -50,6 +50,7 @@ SRC		= src/main.c						\
 		src/calc/function.c					\
 		src/calc/function_call.c			\
 		src/calc/return.c					\
+		src/calc/env/result.c				\
 		src/debug/print.c
 
 OBJ		= $(SRC:.c=.o)

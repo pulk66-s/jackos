@@ -26,4 +26,8 @@ JOS_calc_result_t calc_JOS_IR_function(JOS_IR_function_t *decl, JOS_calc_env_t *
 JOS_calc_result_t calc_JOS_IR_function_call(JOS_IR_function_call_t *call, JOS_calc_env_t *env);
 JOS_calc_result_t calc_JOS_IR_return(JOS_IR_node_t *expr, JOS_calc_env_t *env);
 
+JOS_calc_result_t calc_err(char *str, JOS_calc_env_t *env);
+JOS_calc_result_t calc_result(int nb, JOS_calc_env_t *env);
+JOS_calc_result_t calc_ret(int nb, JOS_calc_env_t *env);
+
 #endif

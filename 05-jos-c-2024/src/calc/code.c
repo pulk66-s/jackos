@@ -20,10 +20,7 @@ JOS_calc_result_t calc_JOS_IR_node(JOS_IR_node_t *node, JOS_calc_env_t *env)
             return calc_JOS_IR_return(node->value.expr, env);
         case JOS_IR_function_call:
             return calc_JOS_IR_function_call(node->value.function_call, env);
-        case JOS_IR_char:
-            printf("char %c\n", *node->value.c);
         default:
-            fprintf(stderr, "node->type %d\n", node->type);
-            return (JOS_calc_result_t){ .env=env, .err_string=strdup("JOS_IR type not found"), .error=true, .res=0 };
+            return calc_err("JOS_IR type not found", env);
     }
 }
