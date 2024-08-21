@@ -6,6 +6,7 @@
 #include "front.h"
 #include "calc.h"
 #include "debug.h"
+#include "global.h"
 
 #define MAX_LINE_SIZE   255
 
@@ -35,9 +36,11 @@ static void interpretation(const char *str, JOS_calc_env_t *env)
         printf("NOO\n");
         return;
     }
-    printf("{ \"debug_JOS_IR\": \n");
-    print_JOS_IR(node);
-    printf("\n}\n");
+    if (is_debug()) {
+        printf("{ \"debug_JOS_IR\": \n");
+        print_JOS_IR(node);
+        printf("\n}\n");
+    }
     res = calc_JOS_IR_node(node, env);
     if (res.error)
         fprintf(stderr, "err: %s\n", res.err_string);

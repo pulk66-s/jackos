@@ -51,7 +51,8 @@ SRC		= src/main.c						\
 		src/calc/function_call.c			\
 		src/calc/return.c					\
 		src/calc/env/result.c				\
-		src/debug/print.c
+		src/debug/print.c					\
+		src/global/env.c
 
 OBJ		= $(SRC:.c=.o)
 NAME	= jos

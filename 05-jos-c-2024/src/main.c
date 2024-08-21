@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <interpreter.h>
 #include "files.h"
+#include "global.h"
 
 // static int launch_compilation(char *file_path)
 // {
@@ -22,6 +23,7 @@
 
 int main(int ac, const char **av)
 {
+    setup_global();
     // return launch_compiler(ac, av);
     return launch_interpreter();
 }
