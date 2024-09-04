@@ -42,7 +42,7 @@ QEMU		:=	qemu-system-i386
 PYTHON		:=	python3
 
 # Flags
-CFLAGS				:=  -nostdinc -fno-builtin -fno-stack-protector -MD -fno-omit-frame-pointer -gstabs -m32
+CFLAGS				:=  -W -Wall -Wextra -ffreestanding -std=c99 -m32 -fno-stack-protector -fno-pie
 ASFLAGS				:=	${CFLAGS}
 LDFLAGS				:=	-m elf_i386
 QEMU_DEBUG_FLAGS	:=	-s -S

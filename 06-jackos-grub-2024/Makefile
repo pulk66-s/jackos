@@ -28,7 +28,7 @@ os_re:
 ## Running the operating system ##
 ##################################
 
-run: run_qemu
+run: run_bochs
 
 run_bochs:
 	bochs -q

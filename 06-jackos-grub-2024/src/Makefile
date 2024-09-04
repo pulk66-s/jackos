@@ -10,6 +10,7 @@ include ../mk/config.mk
 
 # Adding flags
 ASFLAGS	+= -I../inc
+CFLAGS	+= -I../inc
 
 # Folder paths
 BIN_DIR		:= ../bin
@@ -24,12 +25,13 @@ BINARIES	:=
 
 # Include sub modules
 include ./boot/Makefrag
+# include ./kernel/Makefrag
 
 # build all sub modules and the main binary
 build: __init ${ISO_PATH}
 
 ${ISO_PATH}: ${BINARIES}
-	cat $< > $@
+	cat $^ > $@
 
 # Init building folders
 __init:

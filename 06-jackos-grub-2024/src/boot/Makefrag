@@ -6,8 +6,8 @@
 ##
 
 # building folders
-BOOT_BIN_NAME	:= boot.bin
-BOOT_BIN_PATH	:= ${BIN_DIR}/${BOOT_BIN_NAME}
+BOOT_BIN_NAME	:= boot
+BOOT_BIN_PATH	:= ${BIN_DIR}/${BOOT_BIN_NAME}.bin
 BOOT_OBJ_FOLDER	:= ${OBJ_DIR}/${BOOT_BIN_NAME}
 
 # Fill global BINARIES and OBJ_FOLDERS variable for the main compilation
@@ -16,16 +16,24 @@ OBJ_FOLDERS	+= ${BOOT_OBJ_FOLDER}
 
 # Setup private variables
 # Boot Sources
-BOOT_ASM_SRC	:= boot16.S
-BOOT_OBJS		:= ${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_ASM_SRC:.S=.o}}
+BOOT_ASM_SRC	:= boot_sector.S
+BOOT_C_SRC		:= main.c
+BOOT_OBJS		:= ${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_ASM_SRC:.S=.o}} \
+				${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_C_SRC:.c=.o}}
+
+BOOT_C_FLAGS	:= ${CFLAGS} -pipe -MD -fno-omit-frame-pointer -gstabs -m32
 
 # Building route
 ${BOOT_BIN_PATH}: ${BOOT_OBJS}
-	${LD} $< ${LDFLAGS} -N -e start -Ttext 0x7C00 -o $@.out
+	${LD} $^ ${LDFLAGS} -N -e start -Ttext 0x7C00 -o $@.out
 	${OBJCOPY} -O binary $@.out $@
-	python3 ./boot/fill.py $@
+	python3 ./fill.py $@
 	${OBJDUMP} -S $@.out > $@.out.asm
 
 ${BOOT_OBJ_FOLDER}/%.o: boot/%.S
 	${CC} -c ${ASFLAGS} $< -o $@
+	${OBJDUMP} -S $@ > $@.asm
+
+${BOOT_OBJ_FOLDER}/%.o: boot/%.c
+	${CC} -c ${BOOT_C_FLAGS} $< -o $@
 	${OBJDUMP} -S $@ > $@.asm
