@@ -29,14 +29,14 @@ spin:
 # Arg: bx -> The string to print
 print_string:
   mov $0x0E, %ah
-print_string_1:
+1:
   cmp $0, (%bx)
-  je print_string_2
+  je 2f
   mov (%bx), %al
   int $0x10
   inc %bx
-  jmp print_string_1
-print_string_2:
+  jmp 1b
+2:
   ret
 
 # Print a char in teletype (real mode only)
