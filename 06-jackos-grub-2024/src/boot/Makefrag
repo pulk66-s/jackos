@@ -17,7 +17,7 @@ OBJ_FOLDERS	+= ${BOOT_OBJ_FOLDER}
 # Setup private variables
 # Boot Sources
 BOOT_ASM_SRC	:= boot_sector.S
-BOOT_C_SRC		:= main.c
+BOOT_C_SRC		:= boot.c
 BOOT_OBJS		:= ${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_ASM_SRC:.S=.o}} \
 				${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_C_SRC:.c=.o}}
 

@@ -34,4 +34,4 @@ run_bochs:
 	bochs -q
 
 run_qemu:
-	qemu-system-i386 -s ./bin/jos.iso
+	qemu-system-i386 -S -s ./bin/jos.iso

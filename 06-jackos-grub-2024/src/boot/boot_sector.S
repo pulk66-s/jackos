@@ -14,42 +14,22 @@ start:
   mov %ax, %ds  # -> Data Segment
   mov %ax, %es  # -> Extra Segment
   mov %ax, %ss  # -> Stack Segment
-  mov %ax, %cx  # -> Code Segment
 
-  mov 0x9000, %bp
+  mov 0x7c00, %bp
   mov %bp, %sp
+  
+  mov $0x01, %al
+  xor %bx, %bx
+  mov %bx, %es
+  mov $0x7e00, %bx
+  call read_disk
+  jmp switch_32
 
-  mov $hello_message, %bx
-  call print_string
-
-spin:
-  jmp spin
-
-# Print a string in teletype (real mode only)
-# Arg: bx -> The string to print
-print_string:
-  mov $0x0E, %ah
-1:
-  cmp $0, (%bx)
-  je 2f
-  mov (%bx), %al
-  int $0x10
-  inc %bx
-  jmp 1b
-2:
-  ret
-
-# Print a char in teletype (real mode only)
-# Arg: al -> The char to print
-print_char:
-  mov $0x0E, %ah
-  mov $0x7, %bl
-  int $0x10
-  ret
-
-hello_message:
-  .ascii "Jack Operating System Boot"
+#include "disk.S"
+#include "print.S"
 
 . = 510
 .byte 0x55
 .byte 0xaa
+
+#include "switch_32.S"
