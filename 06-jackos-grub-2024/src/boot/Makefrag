@@ -1,0 +1,39 @@
+##
+## Compile the boot part of the Jack Operating System
+## This Makefile is a fragment of the source one launch
+## You need to launch the targets from the source Makefile
+## To make it run properly
+##
+
+# building folders
+BOOT_BIN_NAME	:= boot
+BOOT_BIN_PATH	:= ${BIN_DIR}/${BOOT_BIN_NAME}.bin
+BOOT_OBJ_FOLDER	:= ${OBJ_DIR}/${BOOT_BIN_NAME}
+
+# Fill global BINARIES and OBJ_FOLDERS variable for the main compilation
+BINARIES	+= ${BOOT_BIN_PATH}
+OBJ_FOLDERS	+= ${BOOT_OBJ_FOLDER}
+
+# Setup private variables
+# Boot Sources
+BOOT_ASM_SRC	:= boot_sector.S
+BOOT_C_SRC		:= boot.c
+BOOT_OBJS		:= ${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_ASM_SRC:.S=.o}} \
+				${addprefix ${BOOT_OBJ_FOLDER}/, ${BOOT_C_SRC:.c=.o}}
+
+BOOT_C_FLAGS	:= ${CFLAGS} -pipe -MD -fno-omit-frame-pointer -gstabs -m32
+
+# Building route
+${BOOT_BIN_PATH}: ${BOOT_OBJS}
+	${LD} $^ ${LDFLAGS} -N -e start -Ttext 0x7C00 -o $@.out
+	${OBJCOPY} --remove-section=.comment --remove-section=.note.gnu.property -O binary $@.out $@
+	python3 ./fill.py $@
+	${OBJDUMP} -S $@.out > $@.out.asm
+
+${BOOT_OBJ_FOLDER}/%.o: boot/%.S
+	${CC} -c ${ASFLAGS} $< -o $@
+	${OBJDUMP} -S $@ > $@.asm
+
+${BOOT_OBJ_FOLDER}/%.o: boot/%.c
+	${CC} -c ${BOOT_C_FLAGS} $< -o $@
+	${OBJDUMP} -S $@ > $@.asm

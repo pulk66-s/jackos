@@ -1,0 +1,33 @@
+##
+## Compile the kernel part of the Jack Operating System
+## This Makefile is a fragment of the source one launch
+## You need to launch the targets from the source Makefile
+## To make it run properly
+##
+
+# building folders
+KERNEL_BIN_NAME	:= kernel
+KERNEL_BIN_PATH	:= ${BIN_DIR}/${KERNEL_BIN_NAME}.bin
+KERNEL_OBJ_FOLDER	:= ${OBJ_DIR}/${KERNEL_BIN_NAME}
+
+# Fill global BINARIES and OBJ_FOLDERS variable for the main compilation
+BINARIES	+= ${KERNEL_BIN_PATH}
+OBJ_FOLDERS	+= ${KERNEL_OBJ_FOLDER}
+
+# Setup private variables
+# KERNEL Sources
+KERNEL_CSOURCES	:= main.c
+KERNEL_OBJS		:= ${addprefix ${KERNEL_OBJ_FOLDER}/, ${KERNEL_CSOURCES:.c=.o}}
+
+# Adding flags
+KERNEL_LD_FLAGS		:=	$(LD_FLAGS) -T ./kernel/kernel.ld -nostdlib
+
+# Building route
+${KERNEL_BIN_PATH}: ${KERNEL_OBJS}
+	${LD} ${KERNEL_LD_FLAGS} $^ -b binary -o $@
+	${OBJDUMP} -S $@ > $@.asm
+	python3 ./fill.py $@
+
+${KERNEL_OBJ_FOLDER}/%.o: kernel/%.c
+	${CC} -c ${ASFLAGS} $< -o $@
+	${OBJDUMP} -S $@ > $@.asm
