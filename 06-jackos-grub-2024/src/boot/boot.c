@@ -41,6 +41,5 @@ static void panic(const char *err)
 */
 void read_kernel()
 {
-    panic("test");
     for (;;);
 }

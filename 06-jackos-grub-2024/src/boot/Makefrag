@@ -26,7 +26,7 @@ BOOT_C_FLAGS	:= ${CFLAGS} -pipe -MD -fno-omit-frame-pointer -gstabs -m32
 # Building route
 ${BOOT_BIN_PATH}: ${BOOT_OBJS}
 	${LD} $^ ${LDFLAGS} -N -e start -Ttext 0x7C00 -o $@.out
-	${OBJCOPY} -O binary $@.out $@
+	${OBJCOPY} --remove-section=.comment --remove-section=.note.gnu.property -O binary $@.out $@
 	python3 ./fill.py $@
 	${OBJDUMP} -S $@.out > $@.out.asm
 

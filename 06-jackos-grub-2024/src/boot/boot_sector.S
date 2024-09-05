@@ -18,7 +18,7 @@ start:
   mov 0x7c00, %bp
   mov %bp, %sp
   
-  mov $0x01, %al
+  mov $0x02, %al
   xor %bx, %bx
   mov %bx, %es
   mov $0x7e00, %bx
