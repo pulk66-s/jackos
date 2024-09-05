@@ -25,7 +25,7 @@ BINARIES	:=
 
 # Include sub modules
 include ./boot/Makefrag
-# include ./kernel/Makefrag
+include ./kernel/Makefrag
 
 # build all sub modules and the main binary
 build: __init ${ISO_PATH}
