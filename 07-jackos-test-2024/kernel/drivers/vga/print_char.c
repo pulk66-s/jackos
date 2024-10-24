@@ -11,7 +11,7 @@ void vga_putc(
 ) {
     uint8_t *buffer = (uint8_t *)VGA_ADDRESS;
 
-    buffer[y * VGA_WIDTH + x] = c;
-    buffer[y * VGA_WIDTH + x + 1] = c;
-    buffer[y * VGA_WIDTH + x + 1] = fg | bg << 4;
+    buffer[y * VGA_WIDTH + x * 2] = c;
+    buffer[y * VGA_WIDTH + x * 2 + 1] = c;
+    buffer[y * VGA_WIDTH + x * 2 + 1] = fg | bg << 4;
 }

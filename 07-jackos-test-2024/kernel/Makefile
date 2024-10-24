@@ -1,7 +1,8 @@
 CC		= i686-elf-gcc
 CFLAGS	= -std=gnu99 -ffreestanding -O2 -W -Wall -Wextra -I./
-SRC		= kernel.c	\
-		drivers/vga/print_char.c
+SRC		= kernel.c					\
+		drivers/vga/print_char.c	\
+		drivers/vga/print_string.c
 OBJ		= $(SRC:.c=.o)
 NAME	= kernel.bin
 

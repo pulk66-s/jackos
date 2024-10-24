@@ -15,4 +15,12 @@ void vga_putc(
     enum vga_color fg
 );
 
+void vga_puts(
+    int x,
+    int y,
+    const char *str,
+    enum vga_color bg,
+    enum vga_color fg
+);
+
 #endif
