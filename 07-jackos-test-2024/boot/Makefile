@@ -1,4 +1,4 @@
-AS		= as
+AS		= i686-elf-as
 ASFLAGS	= 
 SRC		= ./boot.S
 OBJ		= $(SRC:.S=.o)

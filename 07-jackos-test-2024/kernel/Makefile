@@ -1,5 +1,5 @@
-CC		= gcc
-CFLAGS	= -W -Wall -Wextra
+CC		= i686-elf-gcc
+CFLAGS	= -std=gnu99 -ffreestanding -O2 -W -Wall -Wextra
 SRC		= ./kernel.c
 OBJ		= $(SRC:.c=.o)
 NAME	= kernel.bin
