@@ -1,24 +1,25 @@
-CC		= i686-elf-gcc
-CFLAGS	= -T linker.ld -ffreestanding -O2 -nostdlib -lgcc
-NAME	= myos.bin
+BIN		= myos.bin
+ISO		= $(BIN:.bin=.iso)
 
-BOOT_OBJ	= $(shell find boot/ -type f -regex ".*\.o")
-SRC_OBJ		= $(shell find kernel/ -type f -regex ".*\.o")
+all: $(ISO)
 
-all: _boot _kernel
-	$(CC) $(CFLAGS) -o $(NAME) $(BOOT_OBJ) $(SRC_OBJ)
+$(ISO): _boot _kernel
+	dd if=src/boot/boot.bin >> $@
+	dd if=src/kernel/kernel.bin >> $@
+	dd if=/dev/zero bs=1048576 count=16 >> $@
 
 _kernel:
-	make -C kernel all
+	make -C src/kernel all
 
 _boot:
-	make -C boot
+	make -C src/boot
 
 fclean:
-	make -C boot fclean
-	make -C kernel fclean
+	make -C src/boot fclean
+	make -C src/kernel fclean
+	$(RM) $(BIN) $(ISO)
 
 re: fclean all
 
 run_qemu:
-	qemu-system-i386 -kernel ./myos.bin
+	qemu-system-x86_64 -d int -no-reboot $(ISO)
