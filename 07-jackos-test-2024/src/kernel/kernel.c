@@ -1,8 +1,8 @@
+#include "drivers/vga.h"
+
 void kmain()
 {
-    unsigned char *vga = (unsigned char *)0xB8000;
-
-    vga[0] = 'X';
-    vga[1] = 0x0F;
+    vga_putc(3, 3, 'X', VGA_BLACK, VGA_WHITE);
+    vga_puts(0, 0, "Hello World", VGA_BLACK, VGA_WHITE);
     for (;;);
 }

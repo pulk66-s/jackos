@@ -2,13 +2,17 @@ CC	= i686-elf-gcc
 LD	= i686-elf-ld
 ASM	= nasm
 
-C_SRC	= kernel.c
-ASM_SRC	= entry_point.asm
+C_SRC	= kernel.c			\
+		drivers/vga/putc.c	\
+		drivers/vga/puts.c
+
+ASM_SRC	= entry_point.asm	\
+
 OBJ		= $(C_SRC:.c=.o) $(ASM_SRC:.asm=.o)
 
 BIN	= kernel.bin
 
-CFLAGS		= -ffreestanding
+CFLAGS		= -ffreestanding -I./
 ASMFLAGS	= -f elf
 LDFLAGS		= -Ttext 0x1000 --oformat binary
 
