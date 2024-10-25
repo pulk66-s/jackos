@@ -1,8 +1,19 @@
 #include "drivers/vga.h"
+#include "interrupts/idt.h"
+#include "interrupts/isr.h"
+#include "interrupts/timer.h"
+#include "drivers/ps2/keyboard.h"
 
 void kmain()
 {
-    vga_putc(3, 3, 'X', VGA_BLACK, VGA_WHITE);
-    vga_puts(0, 0, "Hello World", VGA_BLACK, VGA_WHITE);
+    // Default table entries
+    isr_init();
+    idt_init();
+
+    // Set interrupt flag
+    __asm__("sti");
+
+    init_timer(50);
+    init_keyboard();
     for (;;);
 }

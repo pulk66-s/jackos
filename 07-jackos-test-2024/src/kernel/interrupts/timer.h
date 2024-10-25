@@ -3,7 +3,7 @@
     
     #include "interrupts/isr.h"
     #include "interrupts/port.h"
-    #include "utils/types.h"
+    #include "types.h"
 
 void init_timer(uint32_t freq);
 

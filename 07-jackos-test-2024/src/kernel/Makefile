@@ -2,12 +2,18 @@ CC	= i686-elf-gcc
 LD	= i686-elf-ld
 ASM	= nasm
 
-C_SRC	= kernel.c			\
+C_SRC	= kernel.c	\
+		interrupts/idt.c	\
+		interrupts/isr.c	\
+		interrupts/pic.c	\
+		interrupts/port.c	\
+		interrupts/timer.c	\
 		drivers/vga/putc.c	\
-		drivers/vga/puts.c
+		drivers/vga/puts.c	\
+		drivers/ps2/keyboard/keyboard.c
 
 ASM_SRC	= entry_point.asm	\
-
+		interrupts/interrupts.asm
 OBJ		= $(C_SRC:.c=.o) $(ASM_SRC:.asm=.o)
 
 BIN	= kernel.bin

@@ -1,4 +1,3 @@
-#include "utils/VGA.h"
 #include "idt.h"
 #include "isr.h"
 #include "pic.h"

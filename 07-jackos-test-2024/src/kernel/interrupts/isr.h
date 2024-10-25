@@ -4,7 +4,7 @@
     #define KERNEL_CODE_SEG 0x08
 
     #include "interrupts/port.h"
-    #include "utils/types.h"
+    #include "types.h"
 
 // Importing routines from src/interrupts/interrupts.asm
 extern void isr0();
