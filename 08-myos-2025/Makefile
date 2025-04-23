@@ -1,0 +1,15 @@
+include ./config.mk
+
+all:
+	make -C src/ all
+
+clean:
+	make -C src/ clean
+
+fclean: clean
+	make -C src/ fclean
+
+re: fclean all
+
+run_bios_boot:
+	$(QEMU) $(OS_IMG)
