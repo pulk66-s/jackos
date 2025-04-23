@@ -10,4 +10,6 @@ void vga_clean();
 
 void vga_set_cursor(int x, int y);
 
+char get_char(int x, int y);
+
 #endif

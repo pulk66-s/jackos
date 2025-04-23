@@ -56,3 +56,8 @@ void vga_clean() {
         }
     }
 }
+
+char get_char(int x, int y) {
+    char *VGA = (char *)0xB8000 + (y * 80 + x) * 2; // VGA memory starts at 0xB8000
+    return VGA[0];
+}
