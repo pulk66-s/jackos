@@ -2,28 +2,24 @@ include ../../config.mk
 
 K32_ENTRY_POINT		:= k32/entry_point.asm
 K32_ENTRY_POINT_OBJ	:= k32/entry_point.o
-K32_SRC				:= k32/kmain.c						\
-					$(ABS_PATH)/drivers/vga/print.c		\
-					$(ABS_PATH)/drivers/vga/cursor.c	\
-					$(ABS_PATH)/drivers/io_port/io.c	\
-					$(ABS_PATH)/drivers/ps2/keyboard.c	\
+K32_SRC				:= k32/kmain.c	\
 					k32/tty/init.c
 
 K32_SRC_OBJ			:= $(K32_SRC:.c=.o)
+
+LIBS				:= $(STRING_LIB_NAME) $(VGA_LIB_NAME) $(PS2_LIB_NAME) $(IO_PORT_LIB_NAME)
+LIBS_FLAGS			:= $(foreach lib,$(LIBS),-l$(notdir $(lib:.a=)))
 
 all: $(KERNEL32BIN)
 
 $(KERNEL32BIN): $(KERNEL32ELF)
 	objcopy -O binary $< $@
 
-$(KERNEL32ELF): $(K32_ENTRY_POINT_OBJ) $(K32_SRC_OBJ) $(STRING_LIB)
-	$(LD) -m elf_i386 -Ttext 0x100000 -o $@ $^ -L$(LIB_FOLDER) -l$(STRING_LIB_NAME)
+$(KERNEL32ELF): $(K32_ENTRY_POINT_OBJ) $(K32_SRC_OBJ)
+	$(LD) -m elf_i386 -Ttext 0x100000 -o $@ $^ $(LIB_PATH) $(LIBS_FLAGS)
 
 $(K32_ENTRY_POINT_OBJ): $(K32_ENTRY_POINT)
 	$(AS) -f elf32 -o $@ $<
-
-$(K32_SRC_OBJ): %.o: %.c
-	$(CC) -m32 -ffreestanding -I $(ABS_PATH)/inc -c -o $@ $<
 
 clean:
 	$(RM) $(K32_ENTRY_POINT_OBJ) $(K32_SRC_OBJ)
@@ -35,4 +31,4 @@ fclean: clean
 re: fclean all
 
 %.o: %.c
-	$(CC) -m32 -ffreestanding -I $(ABS_PATH)/inc -c -o $@ $<
+	$(CC) $(CFLAGS) -m32 -ffreestanding -c -o $@ $<
