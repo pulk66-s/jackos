@@ -1,12 +1,15 @@
 include ./config.mk
 
 all:
+	make -C lib/ all
 	make -C src/ all
 
 clean:
+	make -C lib/ clean
 	make -C src/ clean
 
 fclean: clean
+	make -C lib/ fclean
 	make -C src/ fclean
 
 re: fclean all

@@ -1,3 +1,4 @@
+#include "lib/string.h"
 #include "tty.h"
 #include "drivers/vga.h"
 #include "drivers/ps2.h"
@@ -22,7 +23,7 @@ void print_string(struct tty *tty, const char *str, int x, int y) {
 }
 
 void print_number(struct tty *tty, int n, int x, int y) {
-    char buffer[12];
+    char buffer[12] = {0};
     int i = 0;
     if (n < 0) {
         vga_putc('-', x, y);
@@ -33,35 +34,9 @@ void print_number(struct tty *tty, int n, int x, int y) {
         buffer[i++] = (n % 10) + '0';
         n /= 10;
     } while (n > 0);
-    for (int j = i - 1; j >= 0; j--) {
-        vga_putc(buffer[j], x + j, y);
-    }
+    strrev(buffer);
+    print_string(tty, buffer, x, y);
     set_cursor(tty, x + i, y);
-}
-
-int strcmp(const char *s1, const char *s2) {
-    while (*s1 && (*s1 == *s2)) {
-        s1++;
-        s2++;
-    }
-    return *(unsigned char *)s1 - *(unsigned char *)s2;
-}
-
-int strncmp(const char *s1, const char *s2, int n) {
-    while (n && *s1 && (*s1 == *s2)) {
-        s1++;
-        s2++;
-        n--;
-    }
-    return n ? *(unsigned char *)s1 - *(unsigned char *)s2 : 0;
-}
-
-int strlen(const char *s) {
-    int len = 0;
-    while (s[len] != '\0') {
-        len++;
-    }
-    return len;
 }
 
 int hex_to_int(const char *hex) {
