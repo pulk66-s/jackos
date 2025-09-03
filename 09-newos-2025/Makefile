@@ -5,7 +5,7 @@ OBJCOPY    = objcopy
 RM         = rm -f
 
 ASFLAGS    = -f bin
-CFLAGS     = -ffreestanding -m32 -c -Wall -Wextra
+CFLAGS     = -ffreestanding -m32 -c -Wall -Wextra -I./inc
 LDFLAGS    = -m elf_i386 -T linker.ld -nostdlib
 
 BOOT_SRC   := src/boot/entry.asm
@@ -18,7 +18,6 @@ BOOT32_BIN := build/boot32.bin
 BOOT32_ELF := build/boot32.elf
 KERNEL_OBJ := build/kernel.o
 KERNEL_ELF := build/kernel.elf
-KERNEL_BIN := build/kernel.bin
 
 DISK_IMG   := build/os.img
 BUILD_DIR  := build
@@ -26,11 +25,11 @@ BUILD_DIR  := build
 all: $(DISK_IMG)
 
 # Génère une image disque avec le bootloader + kernel
-$(DISK_IMG): $(BOOT_BIN) $(BOOT32_BIN) $(KERNEL_BIN) | $(BUILD_DIR)
+$(DISK_IMG): $(BOOT_BIN) $(BOOT32_BIN) $(KERNEL_ELF) | $(BUILD_DIR)
 	dd if=/dev/zero of=$(DISK_IMG) bs=1M count=16
 	dd if=$(BOOT_BIN) of=$(DISK_IMG) conv=notrunc
 	dd if=$(BOOT32_BIN) of=$(DISK_IMG) bs=512 seek=1 conv=notrunc
-	dd if=$(KERNEL_BIN) of=$(DISK_IMG) bs=512 seek=2 conv=notrunc
+	dd if=$(KERNEL_ELF) of=$(DISK_IMG) bs=512 seek=5 conv=notrunc
 
 # Assemble bootloader (512 octets, binaire brut)
 $(BOOT_BIN): $(BOOT_SRC) | $(BUILD_DIR)
@@ -52,10 +51,6 @@ $(KERNEL_OBJ): $(KERNEL_SRC) | $(BUILD_DIR)
 # Link kernel avec linker.ld → ELF
 $(KERNEL_ELF): $(KERNEL_OBJ)
 	$(LD) $(LDFLAGS) -o $@ $^
-
-# Convertit l'ELF en binaire plat
-$(KERNEL_BIN): $(KERNEL_ELF)
-	$(OBJCOPY) -O binary $< $@
 
 # Crée le dossier build
 $(BUILD_DIR):

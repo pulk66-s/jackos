@@ -18,7 +18,7 @@ setup_stage2:
     mov ax, 0x0500
     mov es, ax          ; segment = 0x5000 (destination = 0x0500:0x0000)
     mov ah, 0x02        ; fonction "read sectors"
-    mov al, 0x01        ; nombre de secteurs à lire = 1
+    mov al, 0x04        ; nombre de secteurs à lire = 4
     mov ch, 0x00        ; cylindre 0
     mov dh, 0x00        ; tête 0
     mov cl, 0x02        ; secteur = 2 (secteur #2, car BIOS compte depuis 1)
@@ -245,17 +245,6 @@ protected_mode_entry:
     ; The setup_stage2 function loaded the second sector there
     jmp 0x08:0x5000
 
-    cld
-    mov esi, msg                ; ESI -> chaîne
-    mov edi, 0xB8000            ; mémoire vidéo texte
-.print:
-    lodsb                       ; AL = *ESI++, lit un octet
-    test al, al
-    jz .done
-    mov ah, 0x0F                ; attribut: blanc sur noir
-    stosw                       ; écrit AX (char+attr) à [EDI], EDI += 2
-    jmp .print
-.done:
 hang:
     hlt
     jmp hang
