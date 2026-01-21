@@ -3,3 +3,6 @@
 *.fd
 *.img
 *.o
+*.o.S
+*.efi.S
+*.so.S
