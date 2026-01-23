@@ -16,5 +16,6 @@ struct uefi_fs_init {
 };
 
 void uefi_get_fs(struct fs *fs);
+int uefi_fs_list_directory(struct fs *fs);
 
 #endif

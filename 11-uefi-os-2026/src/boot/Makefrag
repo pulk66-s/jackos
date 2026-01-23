@@ -27,8 +27,10 @@ BOOT_LDFLAGS	:= -shared -Bsymbolic -nostdlib -znocombreloc \
 				$(LIB_PATH)/crt0-efi-x86_64.o
 
 # Module-specific source files
-BOOT_SRC		:= src/boot/boot.c		\
-				src/boot/uefi/fs.c		\
+BOOT_SRC		:= src/boot/boot.c			\
+				src/boot/uefi/fs.c			\
+				src/boot/uefi/fs/list.c		\
+				src/boot/uefi/fs/read.c		\
 				src/boot/logger/logs.c
 BOOT_OBJ		:= $(BOOT_SRC:.c=.o)
 BOOT_OBJDUMP_TARGET	:= $(BOOT_OBJ:.o=.o.S)
