@@ -6,3 +6,6 @@
 *.o.S
 *.efi.S
 *.so.S
+*.elf
+.cache
+compile_commands.json

@@ -27,27 +27,14 @@ OBJCOPY			:= objcopy
 OBJDUMP			:= objdump
 
 # ============================================================================
-# Global compiler/linker flags
+# Global compiler/linker flags (shared across all modules)
 # ============================================================================
-INC				:= -Iinclude -I$(EFI_INC_PATH) -I$(EFI_INC_PATH_64)
 DEBUGFLAGS		:= -g3
 
-# -fno-stack-protector Avoid gcc optimizations with stack
-# -fpic Position Independent Code for EFI compatibility
-# -fshort-wchar Use 2 bytes for wchar_t as required by UEFI spec (GCC default is 4 bytes)
-CFLAGS			:= $(INC) -W -Wall -Wextra \
-				-fno-stack-protector -fpic -fshort-wchar -mno-red-zone \
+# Base flags shared by all modules
+BASE_CFLAGS		:= -W -Wall -Wextra \
+				-fno-stack-protector -mno-red-zone \
 				-ffreestanding -fno-builtin
-
-OBJCPY_FLAGS	:= -O efi-app-x86_64 \
-				-j .text -j .sdata -j .data -j .dynamic \
-				-j .dynsym -j .rel -j .rela -j .reloc
-
-# -Bsymbolic to avoid dynamic relocation issues, so that all symbols are resolved within the shared object
-EFI_LIBS		:= -L$(LIB_PATH) -lefi -lgnuefi
-LDFLAGS			:= -shared -Bsymbolic -nostdlib -znocombreloc \
-				-T $(LIB_PATH)/elf_x86_64_efi.lds \
-				$(LIB_PATH)/crt0-efi-x86_64.o
 
 # ============================================================================
 # QEMU/OVMF configuration
@@ -63,7 +50,8 @@ QEMU_FLAGS		:= -enable-kvm -m 512 -net none -boot menu=on \
 # ============================================================================
 # Include module-specific build rules
 # ============================================================================
-include src/boot/uefi/Makefrag
+include src/boot/Makefrag
+include src/kernel/Makefrag
 
 # ============================================================================
 # Global targets
@@ -72,6 +60,7 @@ all: $(OS_IMG)
 
 clean:
 	$(RM) $(BOOT_OBJ) $(BOOT_SO) $(BOOT_EFI) $(BOOT_OBJDUMP_TARGET)
+	$(RM) $(KERNEL_OBJ) $(KERNEL_ELF) $(KERNEL_OBJ_DUMP)
 
 fclean: clean
 	$(RM) $(OS_IMG)
@@ -87,19 +76,22 @@ run_qemu: $(OS_IMG)
 # ============================================================================
 # Image creation target
 # ============================================================================
-$(OS_IMG): $(BOOT_EFI) $(if $(DEBUG), $(BOOT_EFI_DUMP))
+$(OS_IMG): boot kernel
 	dd if=/dev/zero of=$@ bs=1M count=64
 	mkfs.vfat $@
 	mmd -i $@ ::/EFI
 	mmd -i $@ ::/EFI/BOOT
-	mcopy -o -i $@ $< ::/EFI/BOOT/
+#	Copy bootloader to the EFI/BOOT/ directory
+	mcopy -o -i $@ $(BOOT_EFI) ::/EFI/BOOT/
+#	Copy kernel to the root of the image
+	mcopy -o -i $@ $(KERNEL_ELF) ::
 	mcopy -o -i $@ startup.nsh ::
 
 # ============================================================================
 # Global pattern rules
 # ============================================================================
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+# Note: Module-specific pattern rules are defined in their respective Makefrags
+# to avoid conflicts and allow per-module compiler flags
 
 %.o.S: %.o
 	$(OBJDUMP) -d $< > $@

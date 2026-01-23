@@ -1,0 +1,58 @@
+# ============================================================================
+# Boot Module Makefrag (src/boot/uefi/)
+# ============================================================================
+# This file defines build rules specific to the UEFI boot module.
+# It reuses global configuration from the root Makefile.
+# ============================================================================
+
+# Boot-specific include paths
+BOOT_INC		:= -Iinclude -I$(EFI_INC_PATH) -I$(EFI_INC_PATH_64)
+
+# Boot-specific compiler flags
+# -fpic: Position Independent Code for EFI compatibility
+# -fshort-wchar: Use 2 bytes for wchar_t as required by UEFI spec
+BOOT_CFLAGS		:= $(BOOT_INC) $(BASE_CFLAGS) \
+				-fpic -fshort-wchar
+
+# Boot-specific objcopy flags for EFI format
+BOOT_OBJCPY_FLAGS := -O efi-app-x86_64 \
+				-j .text -j .sdata -j .data -j .dynamic \
+				-j .dynsym -j .rel -j .rela -j .reloc
+
+# Boot-specific linker flags
+# -Bsymbolic: Avoid dynamic relocation issues
+BOOT_EFI_LIBS	:= -L$(LIB_PATH) -lefi -lgnuefi
+BOOT_LDFLAGS	:= -shared -Bsymbolic -nostdlib -znocombreloc \
+				-T $(LIB_PATH)/elf_x86_64_efi.lds \
+				$(LIB_PATH)/crt0-efi-x86_64.o
+
+# Module-specific source files
+BOOT_SRC		:= src/boot/boot.c		\
+				src/boot/uefi/fs.c		\
+				src/boot/logger/logs.c
+BOOT_OBJ		:= $(BOOT_SRC:.c=.o)
+BOOT_OBJDUMP_TARGET	:= $(BOOT_OBJ:.o=.o.S)
+
+# Module-specific output files
+BOOT_NAME		:= BOOTX64
+BOOT_SO			:= $(BOOT_NAME).so
+BOOT_SO_DUMP	:= $(BOOT_SO:.so=.so.S)
+BOOT_EFI		:= $(BOOT_NAME).efi
+BOOT_EFI_DUMP	:= $(BOOT_EFI:.efi=.efi.S)
+
+# Module-specific build target
+boot: $(BOOT_EFI) $(if $(DEBUG), $(BOOT_EFI_DUMP))
+
+# Module-specific build rules
+# These rules use boot-specific flags defined above
+$(BOOT_EFI): $(BOOT_SO) $(if $(DEBUG), $(BOOT_SO_DUMP))
+	$(OBJCOPY) $(BOOT_OBJCPY_FLAGS) $< $@
+
+$(BOOT_SO): $(BOOT_OBJ) $(if $(DEBUG), $(BOOT_OBJDUMP_TARGET))
+	$(LD) $(BOOT_LDFLAGS) $(BOOT_OBJ) -o $@ $(BOOT_EFI_LIBS)
+
+# Boot-specific pattern rule for compiling C files
+$(BOOT_OBJ): %.o: %.c
+	$(CC) $(BOOT_CFLAGS) -c $< -o $@
+
+.PHONY: boot
