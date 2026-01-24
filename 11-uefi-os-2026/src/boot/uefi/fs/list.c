@@ -4,10 +4,10 @@
 #define UNICODE_SIZE            2
 #define MAX_FILENAME_SIZE       (MAX_FILENAME_NB_CHAR * UNICODE_SIZE)
 
-int uefi_fs_list_directory(struct fs *fs)
+int uefi_fs_list_directory(struct uefi_fs *fs)
 {
     EFI_STATUS status;
-    EFI_FILE_PROTOCOL *dir = (EFI_FILE_PROTOCOL *)fs->data;
+    EFI_FILE_PROTOCOL *dir = fs->root;
     EFI_FILE_INFO *info = NULL;
     UINTN buffer_size = sizeof(EFI_FILE_INFO) + MAX_FILENAME_SIZE;
 

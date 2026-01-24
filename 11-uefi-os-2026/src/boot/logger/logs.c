@@ -10,7 +10,7 @@ static void uefi_logger_info(const CHAR16 *fmt, ...)
 
     va_start(args, fmt);
     Print(L"[INFO] ");
-    Print(fmt, args);
+    VPrint(fmt, args);
     Print(L"\n");
     va_end(args);
 #endif
@@ -23,7 +23,7 @@ static void uefi_logger_warn(const CHAR16 *fmt, ...)
 
     va_start(args, fmt);
     Print(L"[WARN] ");
-    Print(fmt, args);
+    VPrint(fmt, args);
     Print(L"\n");
     va_end(args);
 #endif
@@ -36,7 +36,7 @@ static void uefi_logger_error(const CHAR16 *fmt, ...)
 
     va_start(args, fmt);
     Print(L"[ERROR] ");
-    Print(fmt, args);
+    VPrint(fmt, args);
     Print(L"\n");
     va_end(args);
 #endif
@@ -49,7 +49,7 @@ static void uefi_logger_debug(const CHAR16 *fmt, ...)
 
     va_start(args, fmt);
     Print(L"[DEBUG] ");
-    Print(fmt, args);
+    VPrint(fmt, args);
     Print(L"\n");
     va_end(args);
 #endif
@@ -60,7 +60,7 @@ static void uefi_logger_log(const CHAR16 *fmt, ...)
     va_list args;
 
     va_start(args, fmt);
-    Print(fmt, args);
+    VPrint(fmt, args);
     va_end(args);
 }
 
