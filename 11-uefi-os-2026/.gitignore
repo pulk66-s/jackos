@@ -1,0 +1,11 @@
+*.efi
+*.so
+*.fd
+*.img
+*.o
+*.o.S
+*.efi.S
+*.so.S
+*.elf
+.cache
+compile_commands.json
