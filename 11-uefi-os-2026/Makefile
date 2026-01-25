@@ -47,6 +47,9 @@ QEMU_FLAGS		:= -enable-kvm -m 512 -net none -boot menu=on \
 				-drive if=pflash,format=raw,readonly=on,file=$(OVMF) \
 				-drive if=pflash,format=raw,file=$(OVMF_VARS)
 
+# Default target
+all: $(OS_IMG)
+
 # ============================================================================
 # Include module-specific build rules
 # ============================================================================
@@ -56,7 +59,6 @@ include src/kernel/Makefrag
 # ============================================================================
 # Global targets
 # ============================================================================
-all: $(OS_IMG)
 
 clean:
 	$(RM) $(BOOT_OBJ) $(BOOT_SO) $(BOOT_EFI) $(BOOT_OBJDUMP_TARGET)

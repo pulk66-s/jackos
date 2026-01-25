@@ -22,5 +22,12 @@ int uefi_fs_read_file(struct uefi_fs *fs, struct uefi_file *file, size_t req_siz
         &req_size,
         file->content
     );
+    logger.info(L"Read %d bytes from file successfully.", req_size);
+    logger.info(L"First 4 bytes: 0x%x 0x%x 0x%x 0x%x",
+        file->content[0],
+        file->content[1],
+        file->content[2],
+        file->content[3]
+    );
     return EXIT_SUCCESS;
 }

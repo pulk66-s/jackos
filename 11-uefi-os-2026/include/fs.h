@@ -25,7 +25,7 @@ struct fs;
 struct file {
     void *data;
     char *path;
-    char *content;
+    uint8_t *content;
 };
 
 DECL_FS_VTABLE(fs, struct fs, struct file, void *)

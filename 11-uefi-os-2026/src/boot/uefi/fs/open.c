@@ -2,8 +2,11 @@
 #include "uefi_fs.h"
 #include "uefi_logger.h"
 
-int uefi_fs_open_file(struct uefi_fs *fs, const CHAR16 *path, struct uefi_file *file)
-{
+int uefi_fs_open_file(
+    struct uefi_fs *fs,
+    const CHAR16 *path,
+    struct uefi_file *file
+) {
     EFI_STATUS status;
     struct logger logger;
 
@@ -27,8 +30,10 @@ int uefi_fs_open_file(struct uefi_fs *fs, const CHAR16 *path, struct uefi_file *
     return EXIT_SUCCESS;
 }
 
-int uefi_fs_close_file(struct uefi_fs *fs, struct uefi_file *file)
-{
+int uefi_fs_close_file(
+    __attribute__((unused)) struct uefi_fs *fs,
+    struct uefi_file *file
+) {
     EFI_STATUS status;
     struct logger logger;
 

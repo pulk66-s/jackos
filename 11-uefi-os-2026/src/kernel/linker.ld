@@ -1,43 +1,12 @@
-/* Linker script for the kernel */
-
-ENTRY(_start)
+KERNEL_VMA = 0xFFFFFFFF80000000;
+KERNEL_LMA = 0x00100000;
 
 SECTIONS
 {
-    /* Kernel will be loaded at 1MB */
-    . = 0x100000;
+  . = KERNEL_VMA;
 
-    .text : ALIGN(4K)
-    {
-        *(.text.entry)  /* Entry point first */
-        *(.text)
-        *(.text.*)
-    }
-
-    .rodata : ALIGN(4K)
-    {
-        *(.rodata)
-        *(.rodata.*)
-    }
-
-    .data : ALIGN(4K)
-    {
-        *(.data)
-        *(.data.*)
-    }
-
-    .bss : ALIGN(4K)
-    {
-        *(COMMON)
-        *(.bss)
-        *(.bss.*)
-    }
-
-    /* Discard sections we don't need */
-    /DISCARD/ :
-    {
-        *(.comment)
-        *(.eh_frame)
-        *(.note*)
-    }
+  .text : AT(KERNEL_LMA) { *(.text*) }
+  .rodata : AT(ADDR(.rodata) - KERNEL_VMA + KERNEL_LMA) { *(.rodata*) }
+  .data : AT(ADDR(.data) - KERNEL_VMA + KERNEL_LMA) { *(.data*) }
+  .bss  : AT(ADDR(.bss)  - KERNEL_VMA + KERNEL_LMA) { *(COMMON) *(.bss*) }
 }
