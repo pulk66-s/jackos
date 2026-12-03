@@ -3,7 +3,7 @@
 A 2025 restart organised as a set of static libraries: drivers and a small libc
 are built as `.a` archives and linked into the kernel. The original README described
 it as a UEFI OS; the code that exists boots through BIOS. UEFI came later in
-[11-uefi-os-2026](../11-uefi-os-2026).
+[10-uefi-os-2026](../10-uefi-os-2026).
 
 ## Features
 

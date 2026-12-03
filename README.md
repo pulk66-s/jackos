@@ -21,7 +21,7 @@ Most of them are unfinished experiments; the table says what each one actually d
 | [07-jackos-test-2024](07-jackos-test-2024) | Oct 2024 | Own BIOS boot sector, i386 protected mode | C, NASM | IDT, PIC, PIT at 50 Hz, PS/2 keyboard with FR/US layouts | 7 |
 | [08-myos-2025](08-myos-2025) | Apr-May 2025 | Own BIOS boot sector, i386 protected mode | C, NASM | Drivers and libc as static libraries, VGA cursor, TTY with a memory-dump command | 5 |
 | [09-newos-2025](09-newos-2025) | Sep 2025 | Two-stage BIOS bootloader, i386 protected mode | NASM, C | A20 (fast A20 + 8042 fallback) with check, C stage 2 reading the disk via ATA PIO and checking the kernel ELF | 2 |
-| [11-uefi-os-2026](11-uefi-os-2026) | Jan 2026 | UEFI (gnu-efi), x86_64 long mode | C | UEFI file-system wrapper, logger, ELF64 parsing, higher-half kernel linker script, OVMF + QEMU image (work in progress) | 7 |
+| [10-uefi-os-2026](10-uefi-os-2026) | Jan 2026 | UEFI (gnu-efi), x86_64 long mode | C | UEFI file-system wrapper, logger, ELF64 parsing, higher-half kernel linker script, OVMF + QEMU image (work in progress) | 7 |
 
 Commit counts exclude the import merge commits.
 
@@ -82,7 +82,7 @@ binaries or folders (e.g. `bin/`) that you create by building.
 07-jackos-test-2024/   boot sector, interrupts, keyboard
 08-myos-2025/          library-based kernel layout, TTY
 09-newos-2025/         two-stage BIOS bootloader
-11-uefi-os-2026/       UEFI bootloader + 64-bit kernel skeleton
+10-uefi-os-2026/       UEFI bootloader + 64-bit kernel skeleton
 ```
 
 ## History
