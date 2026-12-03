@@ -25,7 +25,7 @@ make    # builds bin/boot/boot.bin, the libraries and bin/kernel/kernel32.bin
 
 `make run_bios_boot` expects `bin/apeos.img`, but no rule assembles the boot
 sector and kernel into that image yet, and the boot sector jumps to `0x7e00` while
-the kernel is linked at `0x100000`. `res` is a leftover build log.
+the kernel is linked at `0x100000`.
 
 ## Status
 

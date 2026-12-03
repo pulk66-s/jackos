@@ -11,7 +11,7 @@ syntax) and C. Despite the folder name, GRUB is not used: the boot sector is han
   VGA text helpers and a `panic` routine
 - `src/boot/sign.py` / `src/fill.py` helpers to pad and sign sectors
 - Kernel (`src/kernel/main.c`) is still an empty loop; `inc/mmu.h` sketches the sector layout
-- A `bochsrc` for debugging with Bochs (`josLog` and `logfile` are leftover Bochs logs)
+- A `bochsrc` for debugging with Bochs
 
 ## Build and run
 

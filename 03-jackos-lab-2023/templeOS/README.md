@@ -25,7 +25,7 @@ make test   # same image, built with the test kernel
 ```
 
 The Makefile writes an `objdump -S` listing next to every source file
-(`*.c.asm`, `*.asm.asm`); a few of those listings were committed by accident.
+(`*.c.asm`, `*.asm.asm`); they are build outputs and are not kept in the repository.
 
 ## Status
 
