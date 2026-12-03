@@ -2,11 +2,11 @@
 
 ## Introduction
 
-This project is a C version of Jackos but created with the MIT 6.828 course
+This project is a C version of Jackos built while following the MIT 6.828 course (JOS): a boot sector that loads an ELF kernel, an early page directory mapping the kernel high, CGA and serial consoles, and a small kernel monitor (`help`, `nvram`). Parts of the boot and paging code follow the JOS lab sources.
 
 ## Documentation
 
-See [./doc/README.md](./doc/README.md)
+There is no separate documentation folder for this variant; the code is commented inline.
 
 ## Installation
 

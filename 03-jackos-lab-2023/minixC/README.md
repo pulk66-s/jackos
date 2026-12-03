@@ -2,6 +2,8 @@
 
 ## Introduction <a name="introduction">
 
+A two-stage BIOS bootloader (16-bit boot sector, A20, switch to protected mode, C stage that loads the ELF kernel from disk) and a 32-bit C kernel with IDT/PIC, PS/2 keyboard, TTY and a physical page allocator. Requires an `i686-elf` cross-compiler (path set in `mk/config.mk`) and QEMU.
+
 ## Table of contents <a name="table-of-contents"></a>
 
 - [Introduction](#introduction)
