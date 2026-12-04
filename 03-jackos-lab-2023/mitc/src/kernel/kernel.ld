@@ -11,19 +11,22 @@ SECTIONS
 	. = 0xF0100000;
 
 	/* AT(...) gives the load address of this section, which tells
-	   the boot loader where to load the kernel in physical memory */
+	   the boot loader where to load the kernel in physical memory.
+	   Every section needs it: recent GCC no longer emits stabs, so .stab
+	   becomes a writable section that starts a new segment, and without
+	   AT() that segment's physical address would be its 0xF01xxxxx VMA */
 	.text : AT(0x100000) {
 		*(.text .stub .text.* .gnu.linkonce.t.*)
 	}
 
 	PROVIDE(etext = .);	/* Define the 'etext' symbol to this value */
 
-	.rodata : {
+	.rodata : AT(ADDR(.rodata) - 0xF0000000) {
 		*(.rodata .rodata.* .gnu.linkonce.r.*)
 	}
 
 	/* Include debugging information in kernel memory */
-	.stab : {
+	.stab : AT(ADDR(.stab) - 0xF0000000) {
 		PROVIDE(__STAB_BEGIN__ = .);
 		*(.stab);
 		PROVIDE(__STAB_END__ = .);
@@ -31,7 +34,7 @@ SECTIONS
 				   for this section */
 	}
 
-	.stabstr : {
+	.stabstr : AT(ADDR(.stabstr) - 0xF0000000) {
 		PROVIDE(__STABSTR_BEGIN__ = .);
 		*(.stabstr);
 		PROVIDE(__STABSTR_END__ = .);
@@ -43,13 +46,13 @@ SECTIONS
 	. = ALIGN(0x1000);
 
 	/* The data segment */
-	.data : {
+	.data : AT(ADDR(.data) - 0xF0000000) {
 		*(.data)
 	}
 
 	PROVIDE(edata = .);
 
-	.bss : {
+	.bss : AT(ADDR(.bss) - 0xF0000000) {
 		*(.bss)
 	}
 

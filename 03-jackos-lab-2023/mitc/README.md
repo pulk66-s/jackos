@@ -10,23 +10,53 @@ There is no separate documentation folder for this variant; the code is commente
 
 ## Installation
 
-This project is built in `C` and `GAS`. It's compiling using `make`, so be sure to download it.
-
-If you are on a system using ELF architecture you can use the standard compiler `gcc` and `as` otherwise you must use the cross compiler `i386-elf-gcc` and `i386-elf-as`. (See [here](https://wiki.osdev.org/GCC_Cross-Compiler) for more information). I am using the cross compiler. If you are not you will need to change the `CC` and `AS` variables in the `Makefile` to `gcc` and `as` respectively and changes the `CFLAGS` and `ASFLAGS` variables by I don't know what.
+This project is built in `C` and `GAS` with `make`. It needs an `i686-elf` cross
+compiler and binutils (see [here](https://wiki.osdev.org/GCC_Cross-Compiler)),
+Python 3 (to sign the boot sector) and QEMU. The toolchain prefix is `CROSS`
+(default `i686-elf-`, taken from `PATH`): `make CROSS=/opt/cross/bin/i686-elf-`.
 
 ## How to use
 
 ### Build
 
-To build the project, simply run `make` in the root directory of the project.
+```sh
+make
+```
+
+It produces `bin/MITJackos.img`, a raw disk image: boot sector in sector 0, kernel ELF from sector 1.
+Objects, listings (`*.asm`) and the kernel ELF go to `obj/`.
 
 ### Run
 
-To run the project with qemu, simply run `make qemu` in the root directory of the project after building it.
+```sh
+make run      # same as make qemu
+```
 
+It builds, then runs `qemu-system-i386 -serial mon:stdio -drive format=raw,file=bin/MITJackos.img`.
+The kernel monitor (`KJOS>`) reads its input from the serial port, so type the
+commands in the terminal (`help`, `nvram`); the VGA window mirrors the output.
+Press `Ctrl-A X` to quit QEMU.
 
 ### Other
 
-- To clean the project, simply run `make clean` in the root directory of the project.
-- To full clean the project (with binaries), simply run `make fclean` in the root directory of the project.
-- To rebuild the project, simply run `make re` in the root directory of the project.
+- `make clean` / `make fclean` remove `obj/` and `bin/`.
+- `make re` rebuilds everything.
+
+## Status
+
+Stopped in August 2023, after the physical page allocator and the first kernel page
+directory. Builds with a current GCC and boots in QEMU to the kernel monitor.
+
+Fixed when the project was brought back to life:
+
+- the kernel link rule passed the output file as an extra input (`-b binary $(KERNEL_BIN)`)
+- the boot loader rounded the end address of each segment down to a sector boundary
+  instead of rounding the start address, so segments not starting on a sector were
+  loaded at the wrong place and the last partial sector was dropped
+- recent GCC no longer emits stabs, so `.stab` became a separate writable segment whose
+  physical address was its `0xF01xxxxx` virtual address; every section in
+  `kernel.ld` now has an `AT()` load address
+- `mem_init` built page tables with pages taken from the top of RAM, outside the 4 MiB
+  mapped by `entry_pgdir`; `check_page_free_list(1)` (which moves low pages to the front
+  of the free list, as in JOS) is called again
+- `libclib/Makefrag` was included twice

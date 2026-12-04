@@ -6,6 +6,9 @@
 ## last update: 2023.09.20
 ##
 
+# Recipes use 'echo -e'
+SHELL				:=	/bin/bash
+
 # Must not be changed by the user
 RELATIVE_ROOT_PATH	?=	.
 
@@ -17,7 +20,8 @@ BIN_DIR				:=	$(RELATIVE_ROOT_PATH)/bin
 
 # The name of the output file
 OUTPUT_NAME 		:= 	$(PROJECT_NAME)
-KERNEL_IMG			:= 	${BIN_DIR}/$(OUTPUT_NAME).iso
+# Raw disk image: boot sector + second stage + kernel ELF (not an ISO 9660 image)
+KERNEL_IMG			:= 	${BIN_DIR}/$(OUTPUT_NAME).img
 
 #########################
 ## Makefile log colors ##
@@ -32,13 +36,14 @@ YELLOW	:=	\033[0;33m
 ## Compiler binaries ##
 #######################
 
-BIN_FOLDER	:=	~/cc/bin
-CC			:=	${BIN_FOLDER}/i686-elf-gcc
+# Cross compiler prefix (put the cross compiler binaries in your PATH)
+CROSS		?=	i686-elf-
+CC			:=	${CROSS}gcc
 AS			:=	${CC}
-LD			:=	${BIN_FOLDER}/i686-elf-ld
-OBJDUMP		:=	${BIN_FOLDER}/i686-elf-objdump
-OBJCOPY		:=	${BIN_FOLDER}/i686-elf-objcopy
-QEMU		:=	qemu-system-i386
+LD			:=	${CROSS}ld
+OBJDUMP		:=	${CROSS}objdump
+OBJCOPY		:=	${CROSS}objcopy
+QEMU		?=	qemu-system-i386
 PYTHON		:=	python3
 
 # Flags

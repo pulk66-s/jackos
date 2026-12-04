@@ -14,14 +14,14 @@ all: build_everything
 # Build everything in the project
 build_everything:
 	@echo -e "${GREEN}Building everything${NC}"
-	@make -C src
+	@$(MAKE) -C src
 	@echo -e "${GREEN}Building everything done${NC}"
 
 # Cleaning the whole project
 clean:
 	@echo -e "${GREEN}Cleaning everything${NC}"
 	rm -rf $(BIN_DIR)/*
-	@make -C src clean
+	@$(MAKE) -C src clean
 	@echo -e "${GREEN}Cleaning everything done${NC}"
 
 # Rebuilding the whole project
@@ -34,9 +34,11 @@ run: run_qemu
 run_debug: run_qemu_debug
 
 # Run the project with qemu
-run_qemu:
-	$(QEMU) $(QEMU_FLAGS) $(KERNEL_IMG)
+run_qemu: build_everything
+	$(QEMU) $(QEMU_FLAGS) -drive format=raw,file=$(KERNEL_IMG)
 
 # Run the project with qemu in debug mode
 run_qemu_debug:
-	$(QEMU) $(QEMU_FLAGS) $(QEMU_DEBUG_FLAGS) $(KERNEL_IMG)
+	$(QEMU) $(QEMU_FLAGS) $(QEMU_DEBUG_FLAGS) -drive format=raw,file=$(KERNEL_IMG)
+
+.PHONY: all build_everything clean re run run_debug run_qemu run_qemu_debug

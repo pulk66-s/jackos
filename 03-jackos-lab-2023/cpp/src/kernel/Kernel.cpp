@@ -6,6 +6,7 @@ static Kernel *kernel = new Kernel();
 
 void Kernel::run()
 {
+	this->vga.clear();
 	this->vga.puts("Hello World");
 
 	HeapString str("Stored in heap!");

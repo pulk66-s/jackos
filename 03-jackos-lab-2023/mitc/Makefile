@@ -5,7 +5,7 @@
 ##
 
 ## Set the environment variable PROJECT_PWD to the current pwd
-export PROJECT_PWD 	:= $(shell pwd)
+export PROJECT_PWD 	:= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
 ## Include the configuration file
 include config.mk
@@ -38,4 +38,8 @@ re: fclean build
 ## Run the project with qemu
 qemu: build
 	@echo -e "$(GREEN)Running $(OS_NAME) with qemu...$(NC)"
-	$(QEMU) $(QEMU_FLAGS) $(KERNEL_IMG)
+	$(QEMU) $(QEMU_FLAGS) -drive format=raw,file=$(KERNEL_IMG)
+
+run: qemu
+
+.PHONY: all build __build_message clean fclean re qemu run

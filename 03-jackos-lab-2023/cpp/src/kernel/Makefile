@@ -50,7 +50,7 @@ build_cpp: $(CPP_OBJ) $(ASM_OBJ)
 ## Clean all .o files
 clean:
 	@echo "${COLOR_YELLOW}Cleaning ${PROJECT_NAME} kernel...${NO_COLOR}"
-	@$(RM) $(CPP_OBJ)
+	@$(RM) $(CPP_OBJ) $(ASM_OBJ)
 
 ## Build each .o file from its .cpp file
 %.cpp.o: %.cpp

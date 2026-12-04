@@ -47,7 +47,9 @@ void mem_init(void) {
 	// Init the pagination system
 	pagination_init(get_nvram_nbpages());
 
-	// check_page_free_list(1);
+	// Also reorders the free list so the first pages handed out are below
+	// 4MB, the only memory mapped by entry_pgdir until lcr3() below.
+	check_page_free_list(1);
 	// check_page_alloc();
 	// check_page();
 

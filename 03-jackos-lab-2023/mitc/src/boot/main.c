@@ -57,7 +57,7 @@ void readSector(void *dst, uint32_t offset) {
 void readSegment(uint32_t pa, uint32_t count, uint32_t offset) {
     uint32_t endpa = pa + count;
 
-    endpa &= ~(SECTSIZE - 1);           // Round down to sector boundary.
+    pa &= ~(SECTSIZE - 1);              // Round down to sector boundary.
     offset = (offset / SECTSIZE) + 1;   // Sector offset in kernel file.
     while (pa < endpa) {
         readSector((void *)pa, offset);

@@ -3,6 +3,9 @@
 ## It holds all the configuration variables of the MIT C version of Jackos
 ##
 
+## Recipes use 'echo -e'
+SHELL				:=	/bin/bash
+
 ## Global names
 OS_NAME 			:=	MITJackos
 BOOT_NAME			:=	boot
@@ -37,19 +40,22 @@ LIB_OBJ_FOLDER		:=	$(OBJ_DIR)/$(CLIB_NAME)
 SUBMODULES			:=	$(PROJECT_PWD)/$(BOOT_DIR)
 
 ## Binaries
-CC					:=	$(HOME)/cc/bin/i686-elf-gcc
-AS					:=	$(HOME)/cc/bin/i686-elf-as
-QEMU				:=	qemu-system-i386
-LD					:=	$(HOME)/cc/bin/i686-elf-ld
+## Cross compiler prefix (put the cross compiler binaries in your PATH)
+CROSS				?=	i686-elf-
+CC					:=	$(CROSS)gcc
+AS					:=	$(CROSS)as
+QEMU				?=	qemu-system-i386
+LD					:=	$(CROSS)ld
 PYTHON				:=	python3
-OBJCOPY				:=	$(HOME)/cc/bin/i686-elf-objcopy
-OBJDUMP				:=	$(HOME)/cc/bin/i686-elf-objdump
-NM					:=	$(HOME)/cc/bin/i686-elf-nm
+OBJCOPY				:=	$(CROSS)objcopy
+OBJDUMP				:=	$(CROSS)objdump
+NM					:=	$(CROSS)nm
 AR					:=	ar
 
 ## Flags
 CFLAGS				:=	-W -Wall -Wextra -nostdinc -O1 -fno-builtin -fno-stack-protector -I$(SRC_DIR) -m32
 ASFLAGS				:=
-QEMU_FLAGS			:= 	
+# The kernel monitor reads its input from the serial port
+QEMU_FLAGS			?= 	-serial mon:stdio
 LD_FLAGS			:=	-m elf_i386
 

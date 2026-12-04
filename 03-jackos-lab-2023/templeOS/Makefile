@@ -66,11 +66,16 @@ KERNEL_FULL		= src/kernelfull.o
 TESTS_OBJ		= $(TESTS_SRC:.c=.c.o)
 ALL_TESTS_OBJ	= $(TESTS_OBJ) $(KERNEL_ASM_OBJ)
 
+# Recipes use 'echo -e'
+SHELL	= /bin/bash
+
 # Compiler
-CC		= i686-elf-gcc
+CROSS	?= i686-elf-
+CC		= $(CROSS)gcc
 ASM		= nasm
-LD		= i686-elf-ld
-QEMU	= qemu-system-x86_64
+LD		= $(CROSS)ld
+OBJDUMP	= $(CROSS)objdump
+QEMU	?= qemu-system-x86_64
 QEMU_FLAGS	= -boot order=c
 
 # Flags
@@ -108,8 +113,8 @@ fclean: clean
 
 re: fclean all
 
-run:
-	$(QEMU) $(QEMU_FLAGS) $(OS_BIN)
+run: all
+	$(QEMU) $(QEMU_FLAGS) -drive format=raw,file=$(OS_BIN)
 
 _setup:
 	@echo -e "${GREEN}[LOG] Compiling everything...${NC}"
@@ -122,21 +127,23 @@ $(BOOT_BIN):
 $(KERNEL_BIN): $(KERNEL_OBJ) $(KERNEL_ASM_OBJ)
 	@echo -e "${GREEN}[LOG] Compiling ${ALL_KERNEL_OBJ}...${NC}"
 	$(LD) -g -relocatable $(KERNEL_ASM_OBJ) $(KERNEL_OBJ) -o $(KERNEL_FULL)
-	objdump -S $(KERNEL_FULL) > $(KERNEL_FULL).asm
+	$(OBJDUMP) -S $(KERNEL_FULL) > $(KERNEL_FULL).asm
 	$(CC) $(CFLAGS) -T $(LINKER_SRC) -o $(KERNEL_BIN) $(KERNEL_FULL)
 
 $(KERNEL_TEST_BIN): $(TESTS_OBJ) $(KERNEL_ASM_OBJ)
 	@echo -e "${GREEN}[LOG] Compiling ${ALL_TESTS_OBJ}...${NC}"
 	$(LD) -g -relocatable $(KERNEL_ASM_OBJ) $(TESTS_OBJ) -o $(KERNEL_FULL)
-	objdump -S $(KERNEL_FULL) > $(KERNEL_FULL).asm
+	$(OBJDUMP) -S $(KERNEL_FULL) > $(KERNEL_FULL).asm
 	$(CC) $(CFLAGS) -T $(LINKER_SRC) -o $(KERNEL_TEST_BIN) $(KERNEL_FULL)
 
 %.c.o: %.c
 	@echo -e "${GREEN}[LOG] Compiling $<...${NC}"
 	$(CC) -c $< -o $@ $(CFLAGS)
-	objdump -S $@ > $<.asm
+	$(OBJDUMP) -S $@ > $<.asm
 
 %.asm.o: %.asm
 	@echo -e "${GREEN}[LOG] Compiling $<...${NC}"
 	$(ASM) -f elf -g $< -o $@
-	objdump -S $@ > $<.asm
+	$(OBJDUMP) -S $@ > $<.asm
+
+.PHONY: all test clean fclean re run _setup

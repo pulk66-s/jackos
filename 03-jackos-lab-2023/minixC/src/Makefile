@@ -29,8 +29,10 @@ include ./kernel/Makefrag
 
 os_build: _bin_arch ${BINARIES}
 	@echo -e "${GREEN}Building ${PROJECT_NAME} done${NC}"
-	touch ${KERNEL_IMG}
 	echo ${BINARIES}
+# Start from an empty image, otherwise a rebuild appends to the previous one
+	rm -f ${KERNEL_IMG}
+	touch ${KERNEL_IMG}
 # Add the current binaries to the main Image
 	@for bin in $(BINARIES); do \
 		echo -e "${YELLOW}Copying $$bin${NC}"; \

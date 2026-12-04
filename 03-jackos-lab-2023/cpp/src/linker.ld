@@ -30,6 +30,15 @@ SECTIONS
 	{
 		*(.data)
 	}
+
+	/* Global C++ constructors, called by kernel_main (see main.cpp) */
+	.init_array : ALIGN(4)
+	{
+		__init_array_start = .;
+		KEEP(*(SORT(.init_array.*)))
+		KEEP(*(.init_array .ctors))
+		__init_array_end = .;
+	}
  
 	/* Read-write data (uninitialized) and stack */
 	.bss BLOCK(4K) : ALIGN(4K)

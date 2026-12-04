@@ -17,8 +17,24 @@
 */
 extern "C"
 {
+	typedef void (*constructor_t)(void);
+	extern constructor_t __init_array_start[];
+	extern constructor_t __init_array_end[];
+
+	/**
+	 * @brief      Run the global C++ constructors (e.g. the Kernel singleton
+	 * in Kernel.cpp). Nothing else calls them in a freestanding kernel.
+	*/
+	static void call_constructors(void)
+	{
+		for (constructor_t *ctor = __init_array_start; ctor < __init_array_end; ctor++)
+			(*ctor)();
+	}
+
 	void kernel_main(void)
 	{
+		call_constructors();
+
 		Kernel *kernel = Kernel::getKernel();
 
 		kernel->run();

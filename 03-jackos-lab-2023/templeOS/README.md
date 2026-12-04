@@ -16,20 +16,26 @@ nod to TempleOS; the code is plain C and NASM.
 
 ## Build and run
 
-Requires `i686-elf-gcc`, `i686-elf-ld`, NASM and QEMU.
+Requires an `i686-elf` GCC cross-compiler and binutils (prefix `CROSS`, default
+`i686-elf-` from `PATH`), NASM and QEMU.
 
 ```sh
 make        # bin/os.bin = boot sector + kernel + 1 GiB zero padding (the FAT32 volume)
-make run    # qemu-system-x86_64 -boot order=c bin/os.bin
+make run    # builds, then: qemu-system-x86_64 -boot order=c -drive format=raw,file=bin/os.bin
 make test   # same image, built with the test kernel
+make fclean # removes objects, listings and binaries
 ```
 
-The Makefile writes an `objdump -S` listing next to every source file
-(`*.c.asm`, `*.asm.asm`); they are build outputs and are not kept in the repository.
+The image is 1 GiB of real zeros, so each build writes 1 GiB to disk. The Makefile
+writes an `objdump -S` listing next to every source file (`*.c.asm`, `*.asm.asm`);
+they are build outputs and are not kept in the repository.
 
 ## Status
 
 Experiment, last worked on in March 2024 (FAT32 directory handling in progress).
+Builds with a current GCC and boots in QEMU to a `$>` prompt after a few seconds of
+FAT32 setup; `ls` lists the root directory (`.` and `..`), `clear` works, other input
+answers `Command not found`.
 
 ## Acknowledgements
 

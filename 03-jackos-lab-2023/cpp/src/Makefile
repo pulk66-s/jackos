@@ -18,10 +18,8 @@ KERNEL_DIR 		:= ./kernel/
 ## Libs directory
 LIBS_DIR		:= ./libs/
 
-## GRUB variables
-GRUB_FILE		:= grub2-file
+## GRUB variables (GRUB_FILE and GRUB_MKRESCUE come from config.mk)
 GRUB_FILE_FLAGS	:= --is-x86-multiboot
-GRUB_MKRESCUE	:= grub2-mkrescue
 
 ## Error if no target is selected
 all:

@@ -33,3 +33,7 @@ re: fclean all
 
 run_qemu:
 	${QEMU} ${QEMU_FLAGS}
+
+run: build run_qemu
+
+.PHONY: all build clean fclean re run_qemu run
