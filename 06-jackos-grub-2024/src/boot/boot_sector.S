@@ -15,7 +15,7 @@ start:
   mov %ax, %es  # -> Extra Segment
   mov %ax, %ss  # -> Stack Segment
 
-  mov 0x7c00, %bp
+  mov $0x7c00, %bp
   mov %bp, %sp
   
   mov $0x02, %al

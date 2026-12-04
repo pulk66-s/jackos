@@ -12,6 +12,8 @@ all: os_build
 
 SRC_DIR	:= ./src
 
+include ./mk/config.mk
+
 os_build:
 	${MAKE} -C ${SRC_DIR}
 
@@ -28,10 +30,19 @@ os_re:
 ## Running the operating system ##
 ##################################
 
-run: run_bochs
+# bin/jos.iso is a raw disk image (boot sector + boot stage + kernel), not an ISO 9660 file
+run: run_qemu
 
-run_bochs:
+run_bochs: os_build
 	bochs -q
 
-run_qemu:
-	qemu-system-i386 -s ./bin/jos.iso
+run_qemu: os_build
+	${QEMU} -drive format=raw,file=./bin/jos.iso ${QEMU_EXTRA}
+
+clean: os_clean
+
+fclean: os_fclean
+
+re: os_re
+
+.PHONY: all os_build os_clean os_fclean os_re run run_bochs run_qemu clean fclean re

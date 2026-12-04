@@ -32,12 +32,12 @@ YELLOW	:=	\033[0;33m
 ## Compiler binaries ##
 #######################
 
-BIN_FOLDER	:=	~/cc/bin
-CC			:=	gcc
+CROSS		?=	i686-elf-
+CC			:=	${CROSS}gcc
 AS			:=	${CC}
-LD			:=	ld
-OBJDUMP		:=	objdump
-OBJCOPY		:=	objcopy
+LD			:=	${CROSS}ld
+OBJDUMP		:=	${CROSS}objdump
+OBJCOPY		:=	${CROSS}objcopy
 QEMU		:=	qemu-system-i386
 PYTHON		:=	python3
 
@@ -47,3 +47,4 @@ ASFLAGS				:=	${CFLAGS}
 LDFLAGS				:=	-m elf_i386
 QEMU_DEBUG_FLAGS	:=	-s -S
 QEMU_FLAGS			:=
+QEMU_EXTRA			?=

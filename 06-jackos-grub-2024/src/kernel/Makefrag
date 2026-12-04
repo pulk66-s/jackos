@@ -26,7 +26,7 @@ KERNEL_LD_FLAGS		:=	$(LD_FLAGS) -T ./kernel/kernel.ld -nostdlib
 ${KERNEL_BIN_PATH}: ${KERNEL_OBJS}
 	${LD} ${KERNEL_LD_FLAGS} $^ -b binary -o $@
 	${OBJDUMP} -S $@ > $@.asm
-	python3 ./fill.py $@
+	${PYTHON} ./fill.py $@
 
 ${KERNEL_OBJ_FOLDER}/%.o: kernel/%.c
 	${CC} -c ${ASFLAGS} $< -o $@

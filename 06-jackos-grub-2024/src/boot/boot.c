@@ -22,7 +22,7 @@ static void cleaning(void)
 {
     uint16_t *vga_16 = (uint16_t *)vga;
 
-    for (int i = 0; i < VGA_HEIGHT * VGA_BUFFER; i++) {
+    for (int i = 0; i < VGA_HEIGHT * VGA_WIDTH; i++) {
         vga_16[i] = 0;
     }
 }
