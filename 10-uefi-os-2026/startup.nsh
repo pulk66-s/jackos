@@ -1,3 +1,2 @@
 fs0:
-cd BOOT\EFI
-BOOTX64.efi
+\EFI\BOOT\BOOTX64.efi

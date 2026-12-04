@@ -28,6 +28,7 @@ BOOT_LDFLAGS	:= -shared -Bsymbolic -nostdlib -znocombreloc \
 
 # Module-specific source files
 BOOT_SRC		:= src/boot/boot.c			\
+				src/boot/paging.c			\
 				src/boot/uefi/fs.c			\
 				src/boot/uefi/fs/list.c		\
 				src/boot/uefi/fs/read.c		\

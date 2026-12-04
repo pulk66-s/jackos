@@ -9,15 +9,19 @@
 KERNEL_INC		:= -Iinclude -Isrc/kernel/include
 
 # Kernel-specific compiler flags
-# Add any kernel-specific flags here (e.g., -mcmodel=kernel, -fno-pie)
-KERNEL_CFLAGS	:= $(KERNEL_INC) $(BASE_CFLAGS)
+# -mcmodel=kernel: code and data live in the top 2 GiB (higher half)
+# -mgeneral-regs-only: no SSE/x87 state to set up
+KERNEL_CFLAGS	:= $(KERNEL_INC) $(BASE_CFLAGS) \
+				-fno-pic -fno-pie -mcmodel=kernel -mgeneral-regs-only
 
 # Kernel-specific linker flags
 # Customize these for kernel linking requirements
 KERNEL_LDFLAGS	:= -nostdlib -n -T src/kernel/linker.ld
 
 # Module-specific source files
-KERNEL_SRC  	:=	src/kernel/kmain.c
+KERNEL_SRC  	:=	src/kernel/kmain.c	\
+					src/kernel/kprint.c	\
+					src/kernel/fb.c
 KERNEL_OBJ		:=	$(KERNEL_SRC:.c=.o)
 KERNEL_OBJ_DUMP	:= 	$(KERNEL_OBJ:.o=.o.S)
 KERNEL_ELF		:= 	kernel.elf
@@ -27,10 +31,10 @@ kernel: $(KERNEL_ELF) $(if $(DEBUG), $(KERNEL_OBJ_DUMP))
 
 # Module-specific build rules
 $(KERNEL_ELF): $(KERNEL_OBJ)
-	$(LD) -o $@ $^ $(KERNEL_LDFLAGS)
+	$(KERNEL_LD) -o $@ $^ $(KERNEL_LDFLAGS)
 
 # Kernel-specific static pattern rule for object files
 $(KERNEL_OBJ): %.o: %.c
-	$(CC) $(KERNEL_CFLAGS) -c $< -o $@
+	$(KERNEL_CC) $(KERNEL_CFLAGS) -c $< -o $@
 
 .PHONY: kernel
