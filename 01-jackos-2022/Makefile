@@ -1,8 +1,10 @@
-CC				= i386-elf-gcc
+CROSS			?= i386-elf-
+CC				= $(CROSS)gcc
 NASM			= nasm
-LD				= i386-elf-ld
-QEMU 			= qemu-system-x86_64
-GRUB			= /usr/bin/grub-mkrescue
+LD				= $(CROSS)ld
+QEMU 			?= qemu-system-x86_64
+GRUB_MKRESCUE	?= grub-mkrescue
+GRUB			= $(GRUB_MKRESCUE)
 
 C_FLAGS 		= -W -Wall -Wextra -ffreestanding -std=c99 -Isrc
 LD_FLAGS 		= -T config/linker.ld -nostdlib -m elf_i386
@@ -90,15 +92,19 @@ ASM_SRC			= $(ASM_PATH)/entry.asm \
 OBJ 			= $(C_SRC:.c=.o) $(ASM_SRC:.asm=.o)
 TARGET_BIN		= boot/JackOS.bin
 TARGET_ISO		= $(TARGET_BIN:.bin=.iso)
+ISO_DIR			= build/iso
 
 all: build
 
 build: $(OBJ)
 	$(LD) $(LD_FLAGS) -o $(TARGET_BIN) $(OBJ)
-	$(GRUB) -o $(TARGET_ISO) .
+	mkdir -p $(ISO_DIR)/boot/grub
+	cp $(TARGET_BIN) $(ISO_DIR)/boot/
+	cp boot/grub/grub.cfg $(ISO_DIR)/boot/grub/
+	$(GRUB) -o $(TARGET_ISO) $(ISO_DIR)
 
-run: re
-	$(QEMU) $(QEMU_FLAGS) $(TARGET_ISO)
+run: build
+	$(QEMU) $(QEMU_FLAGS) -cdrom $(TARGET_ISO)
 
 clean:
 	$(RM) $(OBJ)
@@ -106,6 +112,7 @@ clean:
 fclean: clean
 	$(RM) $(TARGET_BIN)
 	$(RM) $(TARGET_ISO)
+	$(RM) -r build
 
 re: fclean all
 
@@ -115,3 +122,4 @@ re: fclean all
 %.o: %.asm
 	$(NASM) $(ASM_FLAGS) -o $@ $<
 
+.PHONY: all build run clean fclean re

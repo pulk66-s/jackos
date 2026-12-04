@@ -4,7 +4,7 @@
     #include "struct.h"
     #include "../GUI.h"
 
-VBE20_INFOBLOCK g_vbe_infoblock;
-VBE20_MODEINFOBLOCK vbe_mode_info;
+extern VBE20_INFOBLOCK g_vbe_infoblock;
+extern VBE20_MODEINFOBLOCK vbe_mode_info;
 
 #endif

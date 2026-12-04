@@ -81,6 +81,6 @@ void irq_handler(registers_t r);
 
 typedef void (*isr_h)(registers_t);
 void register_interrupt_handler(unsigned char n, isr_h handler);
-isr_h interrupt_handlers[256];
+extern isr_h interrupt_handlers[256];
 
 #endif

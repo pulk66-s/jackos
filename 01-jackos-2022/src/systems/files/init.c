@@ -1,5 +1,8 @@
 #include "init.h"
 
+files_t files;
+file_system_t FILES;
+
 void init_file_system()
 {
     create_empty_file(&files, "/");

@@ -8,11 +8,11 @@
  */
 static char convert_scancode_to_char(unsigned char scancode)
 {
-    char key_pressed_char[NB_LANG][NB_CHAR] = {
+    char key_pressed_char[NB_LANG][NB_KEYS] = {
         #include "mappers/US.txt"
         #include "mappers/FR.txt"
     };
-    if (scancode > 58)
+    if (scancode >= NB_KEYS)
         return (0);
     return (key_pressed_char[curr_lang][scancode]);
 }

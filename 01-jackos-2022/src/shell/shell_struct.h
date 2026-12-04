@@ -12,6 +12,6 @@ typedef struct shell_s {
     unsigned int y;
 } shell_t;
 
-shell_t shell;
+extern shell_t shell;
 
 #endif

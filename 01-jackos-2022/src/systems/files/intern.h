@@ -9,6 +9,6 @@
     #define NAME_SIZE 128
     #define HEADER_SIZE (NAMESIZE + 8)     // 8 is for new block location
 
-files_t files;
+extern files_t files;
 
 #endif

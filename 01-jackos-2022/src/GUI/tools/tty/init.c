@@ -1,5 +1,8 @@
 #include "init.h"
 
+tty_t TTY;
+tty_intern_t this;
+
 /**
  * @brief fill the prompt attributes with default values
  * 

@@ -31,7 +31,7 @@ typedef struct file_system_s {
     char *(*read)(files_t *folder);
 } file_system_t;
 
-file_system_t FILES;
+extern file_system_t FILES;
 
 void init_file_system();
 

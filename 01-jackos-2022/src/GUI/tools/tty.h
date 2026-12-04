@@ -14,7 +14,7 @@ typedef struct tty_s {
     void (*clear)();
 } tty_t;
 
-tty_t TTY;
+extern tty_t TTY;
 
 void init_tty();
 

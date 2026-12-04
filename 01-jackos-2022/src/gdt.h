@@ -25,8 +25,8 @@ typedef struct {
     u32 base_address;               // base address of the first GDT segment
 } __attribute__((packed)) GDT_PTR;
 
-GDT g_gdt[NO_GDT_DESCRIPTORS];
-GDT_PTR g_gdt_ptr;
+extern GDT g_gdt[NO_GDT_DESCRIPTORS];
+extern GDT_PTR g_gdt_ptr;
 
 extern void load_gdt(u32 gdt_ptr);
 

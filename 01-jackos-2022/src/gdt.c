@@ -1,5 +1,8 @@
 #include "gdt.h"
 
+GDT g_gdt[NO_GDT_DESCRIPTORS];
+GDT_PTR g_gdt_ptr;
+
 /**
  * @brief Initialize GDT
  * 

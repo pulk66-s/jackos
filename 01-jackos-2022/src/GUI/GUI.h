@@ -44,7 +44,7 @@ typedef struct Daniel_s {
     u32 g_width, g_height;
 } Daniel_t;
 
-Daniel_t GUI;
+extern Daniel_t GUI;
 
 void init_daniel();
 

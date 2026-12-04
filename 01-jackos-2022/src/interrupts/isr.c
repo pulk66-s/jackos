@@ -1,5 +1,7 @@
 #include "isr.h"
 
+isr_h interrupt_handlers[256];
+
 /**
  * @brief Initialize IDT gates
  * 

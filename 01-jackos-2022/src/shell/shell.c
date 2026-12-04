@@ -1,5 +1,7 @@
 #include "shell_intern.h"
 
+shell_t shell;
+
 /**
  * @brief
  * display actual shell prompt and line

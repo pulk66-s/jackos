@@ -1,5 +1,9 @@
 #include "init.h"
 
+Daniel_t GUI;
+VBE20_INFOBLOCK g_vbe_infoblock;
+VBE20_MODEINFOBLOCK vbe_mode_info;
+
 /**
  * @brief Get the vbe mode info object
  * 

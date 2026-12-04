@@ -1,7 +1,7 @@
 #ifndef __KEYBOARD_DRIVER_H__
     #define __KEYBOARD_DRIVER_H__
 
-    #define NB_CHAR 58
+    #define NB_KEYS 58
     #include "GUI/GUI.h"
 
 enum BiosKeyboardKey {

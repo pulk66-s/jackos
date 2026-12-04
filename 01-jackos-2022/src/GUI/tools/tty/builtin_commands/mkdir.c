@@ -19,9 +19,8 @@ int mkdir_command(char **args)
     size_t new_file_index = 0;
     for (; curr_folder->next[new_file_index]; new_file_index++);
     curr_folder->next[new_file_index] = malloc(sizeof(files_t));
-    size_t name_len = strlen(name) + 1;
-    curr_folder->next[new_file_index]->name = malloc(sizeof(char) * name_len);
-    memset(curr_folder->next[new_file_index]->name, 0, name_len);
-    strcpy(curr_folder->next[new_file_index]->name, name);
+    // allocate the name, data block and children table, not only the name
+    if (!create_empty_file(curr_folder->next[new_file_index], name))
+        return (1);
     return (0);
 }

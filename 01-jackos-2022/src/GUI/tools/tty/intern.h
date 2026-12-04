@@ -14,6 +14,6 @@ typedef struct tty_intern_s {
     int prompt_index[37];
 } tty_intern_t;
 
-tty_intern_t this;
+extern tty_intern_t this;
 
 #endif
