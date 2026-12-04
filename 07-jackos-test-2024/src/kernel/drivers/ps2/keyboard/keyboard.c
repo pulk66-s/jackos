@@ -14,7 +14,7 @@ static char layouts[LAYOUTS_NUM][KEYS_NUM] = {
 
 static uint8_t resolve_scancode(uint8_t scancode)
 {
-    if (scancode > KEYS_NUM) {
+    if (scancode >= KEYS_NUM) {
         return 0;
     }
 
@@ -26,6 +26,9 @@ static void callback(registers_t *regs)
     uint8_t scancode = port_byte_in(0x60);
     uint8_t pressed_char = resolve_scancode(scancode);
 
+    // Ignore key releases (bit 7 set) and keys without a character
+    if (!pressed_char)
+        return;
     // TODO
     vga_putc(20, 20, pressed_char, VGA_BLACK, VGA_WHITE);
 }

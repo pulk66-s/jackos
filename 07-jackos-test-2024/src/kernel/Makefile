@@ -1,5 +1,6 @@
-CC	= i686-elf-gcc
-LD	= i686-elf-ld
+CROSS	?= i686-elf-
+CC	= $(CROSS)gcc
+LD	= $(CROSS)ld
 ASM	= nasm
 
 C_SRC	= kernel.c	\
@@ -14,13 +15,15 @@ C_SRC	= kernel.c	\
 
 ASM_SRC	= entry_point.asm	\
 		interrupts/interrupts.asm
-OBJ		= $(C_SRC:.c=.o) $(ASM_SRC:.asm=.o)
+# entry_point.o first: the boot sector jumps to the start of kernel.bin
+OBJ		= $(ASM_SRC:.asm=.o) $(C_SRC:.c=.o)
 
 BIN	= kernel.bin
 
 CFLAGS		= -ffreestanding -I./
 ASMFLAGS	= -f elf
-LDFLAGS		= -Ttext 0x1000 --oformat binary
+# -N: no page alignment between sections, keeps the flat binary small
+LDFLAGS		= -N -Ttext 0x1000 --oformat binary
 
 all: $(BIN)
 

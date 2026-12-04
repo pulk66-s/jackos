@@ -1,25 +1,40 @@
 BIN		= myos.bin
-ISO		= $(BIN:.bin=.iso)
+IMG		= $(BIN:.bin=.img)
 
-all: $(ISO)
+CROSS	?= i686-elf-
+QEMU	?= qemu-system-i386
+QEMU_EXTRA ?=
 
-$(ISO): _boot _kernel
-	dd if=src/boot/boot.bin >> $@
-	dd if=src/kernel/kernel.bin >> $@
-	dd if=/dev/zero bs=1048576 count=16 >> $@
+all: $(IMG)
+
+# Raw disk image: boot sector, then the kernel from sector 2, padded to 16 MiB
+# (the boot sector reads 31 sectors, so the kernel must stay under 15.5 KiB)
+$(IMG): _boot _kernel
+	cat src/boot/boot.bin src/kernel/kernel.bin > $@
+	truncate -s 16M $@
 
 _kernel:
-	make -C src/kernel all
+	$(MAKE) -C src/kernel all CROSS=$(CROSS)
 
 _boot:
-	make -C src/boot
+	$(MAKE) -C src/boot
+
+clean:
+	$(MAKE) -C src/boot clean
+	$(MAKE) -C src/kernel clean
 
 fclean:
-	make -C src/boot fclean
-	make -C src/kernel fclean
-	$(RM) $(BIN) $(ISO)
+	$(MAKE) -C src/boot fclean
+	$(MAKE) -C src/kernel fclean
+	$(RM) $(BIN) $(IMG)
 
 re: fclean all
 
-run_qemu:
-	qemu-system-x86_64 -d int -no-reboot $(ISO)
+run: $(IMG)
+	$(QEMU) -drive format=raw,file=$(IMG) $(QEMU_EXTRA)
+
+# Same, logging every interrupt and stopping on a triple fault
+run_qemu: $(IMG)
+	$(QEMU) -drive format=raw,file=$(IMG) -d int -no-reboot $(QEMU_EXTRA)
+
+.PHONY: all _boot _kernel clean fclean re run run_qemu

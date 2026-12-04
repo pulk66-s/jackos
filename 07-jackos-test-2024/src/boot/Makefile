@@ -1,5 +1,4 @@
 AS	= nasm
-LD	= i686-elf-ld
 
 SRC	= boot.asm
 OBJ	= $(SRC:.asm=.o)
@@ -17,5 +16,5 @@ clean:
 fclean: clean
 	$(RM) $(BIN)
 
-$(BIN):
+$(BIN): $(SRC) disk.asm gdt.asm switch_pm.asm
 	$(AS) $(ASFLAGS) -o $(BIN) $(SRC)

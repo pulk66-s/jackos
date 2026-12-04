@@ -15,5 +15,6 @@ void kmain()
 
     init_timer(50);
     init_keyboard();
+    vga_puts(0, 0, "JackOS test kernel: IDT, PIC, timer and keyboard ready", VGA_BLACK, VGA_WHITE);
     for (;;);
 }
