@@ -17,17 +17,22 @@ There is no IDT or keyboard yet: the kernel prints a message and halts.
 
 ## Build and run
 
-Requires an `i686-elf` GCC cross-compiler, NASM and QEMU. The Makefile hardcodes
-a local cross-compiler path in `CC`/`LD`, so override them:
+Requires an `i686-elf` GCC cross-compiler and binutils, NASM and QEMU.
 
 ```sh
-make CC=i686-elf-gcc LD=i686-elf-ld        # bin/os.bin = boot sector + kernel + 16 MiB padding
-make qemu CC=i686-elf-gcc LD=i686-elf-ld   # boots it in qemu-system-i386
+make            # bin/os.bin = boot sector + kernel + 16 MiB padding (raw disk image)
+make run        # builds, then: qemu-system-i386 -drive format=raw,file=bin/os.bin
+make fclean     # removes objects and binaries
+make CROSS=/path/to/i686-elf-   # toolchain prefix (default: i686-elf- from PATH)
 ```
+
+The boot sector reads 100 sectors (50 KiB) for the kernel; the kernel is about 16 KiB.
 
 ## Status
 
-Experiment, stopped once the heap and file system worked.
+Experiment, stopped once the heap and file system worked. Builds with a current GCC
+and boots in QEMU: the kernel clears the screen, prints one formatted test line and
+halts (there is no keyboard handling, by design at this stage).
 
 ## Acknowledgements
 

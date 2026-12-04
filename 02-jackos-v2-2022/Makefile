@@ -21,7 +21,8 @@ BOOT_SRC		= $(BOOT)/boot.asm
 BOOT_BIN		= $(BIN)/boot.bin
 BOOT_FLAGS		= -f bin
 
-CC				= /home/me-an-intellectuel/Bureau/LD_ELF_I386/zip/i686-elf-tools-linux/bin/i686-elf-gcc
+CROSS			?= i686-elf-
+CC				= $(CROSS)gcc
 INCLUDES		= -I./src -I$(UTILS) -I$(TYPES)
 CFLAGS			= -g -ffreestanding -falign-jumps -falign-functions -falign-labels -falign-loops -fstrength-reduce -fomit-frame-pointer -finline-functions -Wno-unused-function -fno-builtin -Werror -Wno-unused-label -Wno-cpp -Wno-unused-parameter -nostdlib -nostartfiles -nodefaultlibs -Wall -O0 $(INCLUDES)
 SRC				= $(KERNEL)/kernel.c \
@@ -62,21 +63,28 @@ ASM_OBJ			= $(ASM_SRC:.asm=.o)
 KERNEL_FILES	= $(ASM_OBJ) \
 				$(OBJ)
 
-LD				= /home/me-an-intellectuel/Bureau/LD_ELF_I386/zip/i686-elf-tools-linux/bin/i686-elf-ld
+LD				= $(CROSS)ld
 LDFLAGS			= -g -relocatable
 
+QEMU			?= qemu-system-i386
+
 all: boot_bin kernel_bin
+	$(RM) $(OS_BIN)
 	dd if=$(BOOT_BIN) 					>> $(OS_BIN)
 	dd if=$(KERNEL_BIN) 				>> $(OS_BIN)
 	dd if=/dev/zero bs=1048576 count=16 >> $(OS_BIN)
 
 qemu: all
-	qemu-system-i386 $(OS_BIN)
+	$(QEMU) -drive format=raw,file=$(OS_BIN)
+
+run: qemu
 
 boot_bin:
+	mkdir -p $(BIN)
 	$(NASM) $(BOOT_FLAGS) $(BOOT_SRC) -o $(BOOT_BIN)
 
 kernel_bin: $(KERNEL_FILES)
+	mkdir -p $(BUILD) $(BIN)
 	$(LD) $(LDFLAGS) $(KERNEL_FILES) -o $(KERNEL_BUILD)
 	$(CC) $(CFLAGS) -T $(LINKER) -o $(KERNEL_BIN) -ffreestanding -O0 -nostdlib $(KERNEL_BUILD)
 
@@ -98,3 +106,5 @@ re: fclean all
 
 %.o: %.asm
 	$(NASM) $(ASM_FLAGS) $< -o $@
+
+.PHONY: all qemu run boot_bin kernel_bin clean fclean re
