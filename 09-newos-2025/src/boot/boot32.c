@@ -32,6 +32,19 @@ typedef struct {
     uint16_t e_shstrndx; // Index de la section contenant les noms
 } Elf32_Ehdr;
 
+typedef struct {
+    uint32_t p_type;     // PT_LOAD = segment à charger
+    uint32_t p_offset;   // Offset du segment dans le fichier
+    uint32_t p_vaddr;
+    uint32_t p_paddr;    // Adresse physique de destination
+    uint32_t p_filesz;   // Taille dans le fichier
+    uint32_t p_memsz;    // Taille en mémoire (le reste = .bss, mis à 0)
+    uint32_t p_flags;
+    uint32_t p_align;
+} Elf32_Phdr;
+
+#define PT_LOAD 1
+
 static uint8_t *vidmem = (uint8_t *)0xB8000;
 
 void clear_screen(void)
@@ -119,16 +132,16 @@ static void print_stage4(void)
     print_message(msg, 0, 4);
 }
 
-static void load_disk_sector(void)
+static void load_disk_sector(uint32_t lba)
 {
     print_stage1();
     wait_not_busy();
     print_stage2();
     outb(ATA_SECCOUNT, 1); // Lire 1 secteur
-    outb(ATA_LBA_LOW, KERNEL_LBA_START & 0xFF);
-    outb(ATA_LBA_MID, (KERNEL_LBA_START >> 8) & 0xFF);
-    outb(ATA_LBA_HIGH, (KERNEL_LBA_START >> 16) & 0xFF);
-    outb(ATA_DRIVE, 0xE0 | ((KERNEL_LBA_START >> 24) & 0x0F));
+    outb(ATA_LBA_LOW, lba & 0xFF);
+    outb(ATA_LBA_MID, (lba >> 8) & 0xFF);
+    outb(ATA_LBA_HIGH, (lba >> 16) & 0xFF);
+    outb(ATA_DRIVE, 0xE0 | ((lba >> 24) & 0x0F));
     outb(ATA_CMD, 0x20); // Lire secteur
     print_stage3();
     wait_drq();
@@ -174,15 +187,58 @@ static void check_elf(uint8_t *buff)
     }
 }
 
-static void read_kernel()
+// Copie les octets [offset, offset + size) du fichier ELF vers dest
+static void read_kernel_bytes(uint8_t *dest, uint32_t offset, uint32_t size)
+{
+    uint8_t sector[512];
+
+    while (size > 0) {
+        uint32_t in_sector = offset % 512;
+        uint32_t count = 512 - in_sector;
+
+        if (count > size)
+            count = size;
+        load_disk_sector(KERNEL_LBA_START + offset / 512);
+        read_disk_sector(sector);
+        for (uint32_t i = 0; i < count; i++)
+            dest[i] = sector[in_sector + i];
+        dest += count;
+        offset += count;
+        size -= count;
+    }
+}
+
+// Charge chaque segment PT_LOAD à son adresse physique
+static void load_segments(Elf32_Ehdr *ehdr)
+{
+    Elf32_Phdr *phdr = (Elf32_Phdr *)((uint8_t *)ehdr + ehdr->e_phoff);
+
+    if (ehdr->e_phoff + ehdr->e_phnum * sizeof(Elf32_Phdr) > 512) {
+        print_message("Program headers outside the first sector", 0, 8);
+        for (;;);
+    }
+    for (int i = 0; i < ehdr->e_phnum; i++) {
+        uint8_t *dest = (uint8_t *)phdr[i].p_paddr;
+
+        if (phdr[i].p_type != PT_LOAD)
+            continue;
+        read_kernel_bytes(dest, phdr[i].p_offset, phdr[i].p_filesz);
+        for (uint32_t j = phdr[i].p_filesz; j < phdr[i].p_memsz; j++)
+            dest[j] = 0;
+    }
+}
+
+static uint32_t read_kernel()
 {
     uint8_t kernel_sector[512] = {0};
-    Elf32_Ehdr *ehdr;
+    Elf32_Ehdr *ehdr = (Elf32_Ehdr *)kernel_sector;
 
-    load_disk_sector();
+    load_disk_sector(KERNEL_LBA_START);
     read_disk_sector(kernel_sector);
     print_message("Kernel sector read", 0, 5);
     check_elf(kernel_sector);
+    load_segments(ehdr);
+    return ehdr->e_entry;
 }
 
 static void print_end_message(void)
@@ -194,9 +250,12 @@ static void print_end_message(void)
 
 void __attribute__((section(".text.start"))) _start(void)
 {
+    void (*kernel_entry)(void);
+
     clear_screen();
     print_hello_message();
-    read_kernel();
+    kernel_entry = (void (*)(void))read_kernel();
     print_end_message();
+    kernel_entry();
     for (;;);
 }
