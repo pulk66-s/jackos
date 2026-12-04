@@ -25,3 +25,6 @@ isofiles/boot/kernel.bin
 compile_commands.json
 *.swp
 .DS_Store
+
+# helper output
+/out/

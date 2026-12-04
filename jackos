@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# JackOS helper: build, run and smoke-test every generation.
+#
+#   ./jackos list                 list generations
+#   ./jackos build <gen>|all      build inside the jackos-dev Docker image
+#   ./jackos run <gen>            boot in QEMU (host QEMU if installed, else Docker + curses)
+#   ./jackos test [gen...]        headless boot + screenshot into out/<gen>.png (used by CI)
+#   ./jackos shell                interactive shell in the build image
+#
+# Only Docker is required. A real i686-elf/x86_64-elf cross toolchain also works:
+# set NO_DOCKER=1 and put it first in PATH.
+set -euo pipefail
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+IMAGE=${JACKOS_IMAGE:-jackos-dev:local}
+OUT=$ROOT/out
+
+# id | folder | image (relative to folder) | qemu binary | qemu args ({img} = image path) | wait (s) | keys typed for test
+GENS=(
+"01|01-jackos-2022|boot/JackOS.iso|qemu-system-x86_64|-cdrom {img}|6|mkdir docs;ls"
+"02|02-jackos-v2-2022|bin/os.bin|qemu-system-i386|-drive format=raw,file={img}|4|"
+"03-cpp|03-jackos-lab-2023/cpp|bin/JackOS.iso|qemu-system-i386|-cdrom {img}|6|a"
+"03-mitc|03-jackos-lab-2023/mitc|bin/MITJackos.img|qemu-system-i386|-drive format=raw,file={img}|5|"
+"03-minixc|03-jackos-lab-2023/minixC|bin/MJackOS.img|qemu-system-i386|-drive format=raw,file={img}|5|"
+"03-templeos|03-jackos-lab-2023/templeOS|bin/os.bin|qemu-system-x86_64|-boot order=c -drive format=raw,file={img}|5|ls"
+"04|04-rust-os-2024|os.iso|qemu-system-x86_64|-cdrom {img}|6|"
+"06|06-jackos-grub-2024|bin/jos.iso|qemu-system-i386|-drive format=raw,file={img}|4|"
+"07|07-jackos-test-2024|myos.img|qemu-system-i386|-drive format=raw,file={img}|4|y"
+"08|08-myos-2025|bin/apeos.img|qemu-system-i386|-drive format=raw,file={img}|4|hello"
+"09|09-newos-2025|build/os.img|qemu-system-i386|-m 512 -drive format=raw,file={img} -boot c|5|"
+"10|10-uefi-os-2026|efi_app.img|qemu-system-x86_64|-m 512 -net none -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file={vars} -drive file={img},format=raw,if=virtio|10|"
+)
+# 05-jos-c-2024 is a toy-language interpreter for Linux, not a kernel: `make -C 05-jos-c-2024 && ./05-jos-c-2024/jos`
+
+die() { echo "jackos: $*" >&2; exit 1; }
+field() { echo "$1" | cut -d'|' -f"$2"; }
+lookup() { for g in "${GENS[@]}"; do [ "$(field "$g" 1)" = "$1" ] && { echo "$g"; return; }; done; die "unknown generation '$1' (see ./jackos list)"; }
+ids() { for g in "${GENS[@]}"; do field "$g" 1; done; }
+
+ensure_image() {
+  [ -n "${NO_DOCKER:-}" ] && return
+  docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$ROOT/tools/docker"
+}
+in_docker() {  # in_docker <workdir relative to repo> <cmd...>
+  local wd=$1; shift
+  if [ -n "${NO_DOCKER:-}" ]; then (cd "$ROOT/$wd" && "$@"); return; fi
+  docker run --rm ${DOCKER_TTY:-} -v "$ROOT":/src -w "/src/$wd" "$IMAGE" \
+    bash -c '"$@"; rc=$?; chown -R '"$(id -u):$(id -g)"' /src 2>/dev/null; exit $rc' _ "$@"
+}
+
+build() {
+  ensure_image
+  if [ "$1" = all ]; then for id in $(ids); do build "$id"; done; in_docker 05-jos-c-2024 make; return; fi
+  local g; g=$(lookup "$1")
+  echo "==> building $1 ($(field "$g" 2))"
+  in_docker "$(field "$g" 2)" make
+}
+
+qemu_args() {  # qemu_args <gen line> <img path> <vars path>
+  local a; a=$(field "$1" 5); a=${a//\{img\}/$2}; echo "${a//\{vars\}/$3}"
+}
+
+run() {
+  local g; g=$(lookup "$1"); local dir; dir=$(field "$g" 2)
+  [ -f "$ROOT/$dir/$(field "$g" 3)" ] || build "$1"
+  local q; q=$(field "$g" 4)
+  if command -v "$q" >/dev/null && [ -z "${FORCE_DOCKER:-}" ]; then
+    local vars="$ROOT/out/ovmf_vars.fd"; mkdir -p "$ROOT/out"
+    [ -f /usr/share/OVMF/OVMF_VARS_4M.fd ] && cp -n /usr/share/OVMF/OVMF_VARS_4M.fd "$vars" 2>/dev/null || true
+    # shellcheck disable=SC2046
+    exec "$q" $(qemu_args "$g" "$ROOT/$dir/$(field "$g" 3)" "$vars")
+  fi
+  echo "(no host $q: running in Docker with a text display; graphical generations 01 and 10 need a host QEMU)"
+  ensure_image
+  DOCKER_TTY=-it in_docker "$dir" bash -c "cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars.fd; $q $(qemu_args "$g" "$(field "$g" 3)" /tmp/vars.fd) -display curses"
+}
+
+test_one() {  # runs INSIDE the image: boot headless, type keys, screenshot
+  local g; g=$(lookup "$1"); local dir img q wait keys
+  dir=$(field "$g" 2); img=$(field "$g" 3); q=$(field "$g" 4); wait=$(field "$g" 6); keys=$(field "$g" 7)
+  mkdir -p /src/out; cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars.fd
+  local args; args=$(qemu_args "$g" "/src/$dir/$img" /tmp/vars.fd)
+  {
+    sleep "$wait"
+    if [ -n "$keys" ]; then
+      IFS=';' read -ra cmds <<< "$keys"
+      for c in "${cmds[@]}"; do
+        for ((i=0; i<${#c}; i++)); do ch=${c:i:1}; [ "$ch" = " " ] && ch=spc; echo "sendkey $ch"; done
+        echo "sendkey ret"; sleep 1
+      done
+      sleep 1
+    fi
+    echo "screendump /tmp/$1.ppm"; sleep 1; echo quit
+  } | timeout $((wait + 30)) $q $args -display none -monitor stdio -serial file:/src/out/$1.serial.log >/dev/null 2>&1 || true
+  [ -f "/tmp/$1.ppm" ] || { echo "FAIL $1: no screenshot (QEMU exited early)"; return 1; }
+  convert "/tmp/$1.ppm" "/src/out/$1.png"
+  echo "ok   $1 -> out/$1.png"
+}
+
+cmd=${1:-help}; shift || true
+case $cmd in
+  list)  for g in "${GENS[@]}"; do printf '%-12s %s\n' "$(field "$g" 1)" "$(field "$g" 2)"; done
+         printf '%-12s %s\n' "(05)" "05-jos-c-2024 (Linux interpreter, not a kernel)";;
+  build) build "${1:-all}";;
+  run)   [ $# -ge 1 ] || die "usage: ./jackos run <gen>"; run "$1";;
+  test)  ensure_image; [ $# -eq 0 ] && set -- $(ids)
+         for id in "$@"; do build "$id" >/dev/null; done
+         rc=0; for id in "$@"; do in_docker . ./jackos __test_one "$id" || rc=1; done; exit $rc;;
+  __test_one) test_one "$1";;
+  shell) ensure_image; DOCKER_TTY=-it in_docker . bash;;
+  *)     sed -n '2,11p' "$0";;
+esac

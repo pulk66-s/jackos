@@ -6,7 +6,24 @@ hand-written boot sector and heap, a C++ kernel, a kernel following MIT 6.828,
 FAT32 on raw ATA, a toy language interpreter, a Rust attempt, and most recently a
 UEFI bootloader that loads a 64-bit ELF kernel. This monorepo gathers the eleven
 original repositories, with their full commit history, in chronological order.
-Most of them are unfinished experiments; the table says what each one actually does.
+Each generation stops at a different milestone; the tables below say what each one
+actually does. Every generation builds with a single command and boots in QEMU, and CI
+boots all of them and publishes a screenshot of each.
+
+## Quick start
+
+Only Docker is needed (the image provides the `i686-elf-*`/`x86_64-elf-*` toolchain, NASM,
+GRUB, gnu-efi, OVMF and QEMU):
+
+```bash
+./jackos list            # generations
+./jackos build all       # build everything in the jackos-dev image
+./jackos run 01          # boot one generation in QEMU (host QEMU if installed)
+./jackos test            # headless boot of every generation, screenshots in out/
+```
+
+Each folder also works on its own with `make` / `make run` / `make clean` if you have a
+cross toolchain (`CROSS ?= i686-elf-` in every Makefile).
 
 ## Timeline
 
@@ -21,9 +38,27 @@ Most of them are unfinished experiments; the table says what each one actually d
 | [07-jackos-test-2024](07-jackos-test-2024) | Oct 2024 | Own BIOS boot sector, i386 protected mode | C, NASM | IDT, PIC, PIT at 50 Hz, PS/2 keyboard with FR/US layouts | 7 |
 | [08-myos-2025](08-myos-2025) | Apr-May 2025 | Own BIOS boot sector, i386 protected mode | C, NASM | Drivers and libc as static libraries, VGA cursor, TTY with a memory-dump command | 5 |
 | [09-newos-2025](09-newos-2025) | Sep 2025 | Two-stage BIOS bootloader, i386 protected mode | NASM, C | A20 (fast A20 + 8042 fallback) with check, C stage 2 reading the disk via ATA PIO and checking the kernel ELF | 2 |
-| [10-uefi-os-2026](10-uefi-os-2026) | Jan 2026 | UEFI (gnu-efi), x86_64 long mode | C | UEFI file-system wrapper, logger, ELF64 parsing, higher-half kernel linker script, OVMF + QEMU image (work in progress) | 7 |
+| [10-uefi-os-2026](10-uefi-os-2026) | Jan 2026 | UEFI (gnu-efi), x86_64 long mode | C | UEFI loader: ELF64 `PT_LOAD` loading, page tables for a higher-half kernel, GOP framebuffer, memory map, `ExitBootServices`; the 64-bit kernel draws on the framebuffer and writes to COM1 | 7 |
 
 Commit counts exclude the import merge commits.
+
+## What you see when you boot them
+
+| Generation | Result (checked by `./jackos test`) |
+|---|---|
+| 01 | VESA graphical shell: `mkdir`, `ls`, `cd`, `pwd`, `echo`, `cat`, `man` |
+| 02 | Boots from its own boot sector and prints a greeting |
+| 03/cpp | C++ kernel: prints its init steps, then keyboard scancodes |
+| 03/mitc | `KJOS>` monitor (`help`, `nvram`) on screen and serial |
+| 03/minixC | `$>` prompt from its own two-stage loader (no commands registered) |
+| 03/templeOS | `$>` shell with `ls` / `clear`, FAT32 over ATA |
+| 04 | Multiboot2 stub printing `OK` (Rust kernel never linked) |
+| 05 | Linux interpreter: `int a = 1 + 2 * 3` then `a` prints `7`; also runs files |
+| 06 | Reaches 32-bit protected mode, then waits in the (empty) kernel loader |
+| 07 | IDT, PIC, timer and keyboard ready; typed keys are echoed |
+| 08 | `>` shell: `hello` prints `Hello, World!` |
+| 09 | Stage 2 checks the ELF kernel, loads its segments and jumps to it |
+| 10 | UEFI boot to a 64-bit higher-half kernel drawing on the framebuffer |
 
 ## What I learned
 
@@ -54,42 +89,37 @@ Commit counts exclude the import merge commits.
 - **Language implementation.** A parser-combinator front end, an IR tree and a
   tree-walking evaluator in C, checked with AddressSanitizer.
 
-## Building
+## Building without Docker
 
-Each folder is self-contained and has its own README with exact commands. In general you need:
-
-- An `i686-elf` (or `i386-elf`) GCC/binutils cross-compiler, see the
-  [OSDev wiki guide](https://wiki.osdev.org/GCC_Cross-Compiler); several Makefiles
-  hardcode a local path to it, which you can override with `CC=`/`LD=`
-- NASM (most generations) or GNU as
-- QEMU (`qemu-system-i386` / `qemu-system-x86_64`); Bochs for 06
-- `grub-mkrescue` and xorriso for the GRUB-based generations (01, 03/cpp, 04)
-- gnu-efi, mtools, dosfstools and OVMF for 11
-- Plain `gcc` for 05
-
-Build outputs were removed from the imported history, so some Makefiles reference
-binaries or folders (e.g. `bin/`) that you create by building.
+You need an `i686-elf` (and for 10, `x86_64-elf`) GCC/binutils cross-compiler (see the
+[OSDev wiki guide](https://wiki.osdev.org/GCC_Cross-Compiler)) or any GCC that can emit
+freestanding 32-bit code (`tools/docker/cross-wrappers.sh` shows the flags), plus NASM,
+QEMU, `grub-mkrescue`/xorriso (01, 03/cpp, 04) and gnu-efi, mtools and OVMF (10). Then
+`make` in any folder; override the toolchain prefix with `make CROSS=...`.
 
 ## Repository layout
 
 ```
 01-jackos-2022/        GRUB kernel with GUI, shell and drivers (team project)
 02-jackos-v2-2022/     own boot sector, heap, in-memory FS
-03-jackos-lab-2023/    cpp/, mitc/, minixC/, cp_minixc/, templeOS/, dep_viewer/
+03-jackos-lab-2023/    cpp/, mitc/, minixC/, templeOS/, dep_viewer/
 04-rust-os-2024/       Multiboot2 stub for a Rust kernel
 05-jos-c-2024/         toy language interpreter (userland)
 06-jackos-grub-2024/   GNU as boot sector + C stage
 07-jackos-test-2024/   boot sector, interrupts, keyboard
 08-myos-2025/          library-based kernel layout, TTY
 09-newos-2025/         two-stage BIOS bootloader
-10-uefi-os-2026/       UEFI bootloader + 64-bit kernel skeleton
+10-uefi-os-2026/       UEFI bootloader + 64-bit higher-half kernel
+tools/docker/          build image (toolchain, GRUB, gnu-efi, OVMF, QEMU)
+jackos                 build / run / test helper
 ```
 
 ## History
 
 Each folder was imported from its original standalone repository with its full
 commit history preserved (`git log -- <folder>` shows it). Only generated build
-artifacts were stripped.
+artifacts were stripped. Build fixes made in 2026 so that every generation builds
+and boots standalone are in the most recent commits.
 
 ## Credits
 
