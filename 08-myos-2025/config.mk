@@ -1,6 +1,9 @@
+CROSS	?= i686-elf-
 AS	:= nasm
-CC	:= gcc
-LD 	:= ld
+CC	:= $(CROSS)gcc
+LD 	:= $(CROSS)ld
+AR	:= $(CROSS)ar
+OBJCOPY	:= $(CROSS)objcopy
 
 ABS_PATH		:= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
@@ -11,7 +14,8 @@ BIN_FOLDER		:= $(ABS_PATH)/bin
 # Boot
 BIOS_BOOT_BIN	:= $(BIN_FOLDER)/boot/boot.bin
 
-QEMU			:= qemu-system-x86_64
+QEMU			?= qemu-system-i386
+QEMU_EXTRA		?=
 
 # KERNEL
 

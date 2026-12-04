@@ -15,18 +15,28 @@ it as a UEFI OS; the code that exists boots through BIOS. UEFI came later in
 - 32-bit kernel with a TTY: prompt, `hello`, `clear`, and an `x <hex address>`
   command to dump memory
 
-## Build
+## Build and run
 
-Requires `nasm`, `gcc` with 32-bit support (`-m32`) and GNU `ld`.
+Requires `nasm`, an `i686-elf` toolchain (`CROSS` in `config.mk`; `make CROSS=`
+uses the host `gcc`, which gets `-m32`), coreutils `dd`/`truncate`, and QEMU.
 
 ```sh
-make    # builds bin/boot/boot.bin, the libraries and bin/kernel/kernel32.bin
+make        # builds the libraries, bin/boot/boot.bin, bin/kernel/kernel32.bin
+            # and the raw disk image bin/apeos.img (1 MiB)
+make run    # qemu-system-i386 -drive format=raw,file=bin/apeos.img
+make fclean
 ```
 
-`make run_bios_boot` expects `bin/apeos.img`, but no rule assembles the boot
-sector and kernel into that image yet, and the boot sector jumps to `0x7e00` while
-the kernel is linked at `0x100000`.
+`QEMU_EXTRA` adds QEMU options. The boot sector reads 16 sectors (8 KiB) of kernel
+from sector 2 to `0x7e00` and jumps there; the kernel is linked at `0x7e00`.
+
+The keyboard map is AZERTY: on a QWERTY keyboard type `a` with `q`, `z` with `w`,
+and `m` with `;`. Digits need Shift, as on a French keyboard.
 
 ## Status
 
-Work in progress, abandoned in May 2025.
+Boots to a `>` prompt; `hello` prints `Hello, World!`, `clear` clears the screen,
+other input prints `Unknown command <input>`. Abandoned in May 2025. Fixed after
+the fact: the kernel was linked at `0x100000` but loaded and run at `0x7e00` (it
+only worked because the host compiler produced position-independent code), and
+the 32-bit stack pointer was left unset.

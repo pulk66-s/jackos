@@ -1,22 +1,23 @@
 include ../config.mk
 
 all:
-	make -C boot/ all
-	make -C kernel/ all
+	$(MAKE) -C boot/ all
+	$(MAKE) -C kernel/ all
 
 	dd if=$(BIOS_BOOT_BIN) of=$(OS_IMG) count=1
 	dd if=$(KERNEL32BIN) of=$(OS_IMG) seek=1
+	truncate -s 1M $(OS_IMG)
 
 
 .PHONY: all clean fclean re
 
 clean:
-	make -C boot/ clean
-	make -C kernel/ clean
+	$(MAKE) -C boot/ clean
+	$(MAKE) -C kernel/ clean
 
 fclean: clean
-	make -C boot/ fclean
-	make -C kernel/ fclean
+	$(MAKE) -C boot/ fclean
+	$(MAKE) -C kernel/ fclean
 
 	$(RM) $(OS_IMG)
 

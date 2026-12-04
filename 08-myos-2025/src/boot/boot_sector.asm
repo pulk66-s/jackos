@@ -96,6 +96,7 @@ protected_mode_start:
     mov fs, ax
     mov gs, ax
     mov ss, ax
+    mov esp, 0x90000
     ; call print_hello
     jmp 0x7e00
     jmp hang

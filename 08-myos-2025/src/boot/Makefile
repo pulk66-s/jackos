@@ -11,5 +11,5 @@ fclean: clean
 
 re: fclean all
 
-$(BIOS_BOOT_BIN):
+$(BIOS_BOOT_BIN): $(BOOT_SRC)
 	$(AS) -i$(ABS_PATH) -f bin $(BOOT_SRC) -o $@

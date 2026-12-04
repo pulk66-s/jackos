@@ -10,7 +10,7 @@ TARGET  := $(STRING_LIB)
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	ar rcs $@ $^
+	$(AR) rcs $@ $^
 
 clean:
 	$(RM) $(OBJ)

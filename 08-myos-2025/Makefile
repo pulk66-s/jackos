@@ -1,21 +1,26 @@
 include ./config.mk
 
 all:
-	make -C lib/ all
-	make -C drivers/ all
-	make -C src/ all
+	mkdir -p $(BIN_FOLDER)/boot $(BIN_FOLDER)/kernel $(DRIVER_FOLDER) $(LIB_FOLDER)
+	$(MAKE) -C lib/ all
+	$(MAKE) -C drivers/ all
+	$(MAKE) -C src/ all
 
 clean:
-	make -C lib/ clean
-	make -C drivers/ clean
-	make -C src/ clean
+	$(MAKE) -C lib/ clean
+	$(MAKE) -C drivers/ clean
+	$(MAKE) -C src/ clean
 
 fclean: clean
-	make -C lib/ fclean
-	make -C drivers/ fclean
-	make -C src/ fclean
+	$(MAKE) -C lib/ fclean
+	$(MAKE) -C drivers/ fclean
+	$(MAKE) -C src/ fclean
 
 re: fclean all
 
-run_bios_boot:
-	$(QEMU) $(OS_IMG)
+run: run_bios_boot
+
+run_bios_boot: all
+	$(QEMU) -drive format=raw,file=$(OS_IMG) $(QEMU_EXTRA)
+
+.PHONY: all clean fclean re run run_bios_boot

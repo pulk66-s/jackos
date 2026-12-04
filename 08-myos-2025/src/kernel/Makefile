@@ -13,10 +13,10 @@ LIBS_FLAGS			:= $(foreach lib,$(LIBS),-l$(notdir $(lib:.a=)))
 all: $(KERNEL32BIN)
 
 $(KERNEL32BIN): $(KERNEL32ELF)
-	objcopy -O binary $< $@
+	$(OBJCOPY) -O binary $< $@
 
 $(KERNEL32ELF): $(K32_ENTRY_POINT_OBJ) $(K32_SRC_OBJ)
-	$(LD) -m elf_i386 -Ttext 0x100000 -o $@ $^ $(LIB_PATH) $(LIBS_FLAGS)
+	$(LD) -m elf_i386 -N -Ttext 0x7e00 -e 0x7e00 -o $@ $^ $(LIB_PATH) $(LIBS_FLAGS)
 
 $(K32_ENTRY_POINT_OBJ): $(K32_ENTRY_POINT)
 	$(AS) -f elf32 -o $@ $<
