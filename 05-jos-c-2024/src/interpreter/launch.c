@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include "front.h"
 #include "calc.h"
 #include "debug.h"
@@ -15,8 +16,11 @@ static char *get_input(void)
     char *line = NULL;
     size_t read_size = 0;
 
+    errno = 0;
     if (getline(&line, &read_size, stdin) < 0) {
-        fprintf(stderr, "Error while getting user input: %s\n", strerror(errno));
+        if (errno)
+            fprintf(stderr, "Error while getting user input: %s\n", strerror(errno));
+        free(line);
         return NULL;
     }
     return line;
@@ -24,7 +28,10 @@ static char *get_input(void)
 
 static void print_prompt(void)
 {
-    printf("> ");
+    if (isatty(STDIN_FILENO)) {
+        printf("> ");
+        fflush(stdout);
+    }
 }
 
 static void interpretation(const char *str, JOS_calc_env_t *env)

@@ -14,7 +14,7 @@ static JOS_calc_env_variables_t *create_node(
 
     if (!node)
         return NULL;
-    *node = (JOS_calc_env_variables_t){ .name = name, .type = type, .value = value, .next = NULL};
+    *node = (JOS_calc_env_variables_t){ .name = strdup(name), .type = type, .value = value, .next = NULL};
     return node;
 }
 
@@ -92,5 +92,6 @@ void destroy_variables(JOS_calc_env_variables_t **variables)
     for (JOS_calc_env_variables_t *tmp = *variables, *next; tmp; tmp = next) {
         next = tmp->next;
         destroy_variable(tmp);
+        free(tmp);
     }
 }

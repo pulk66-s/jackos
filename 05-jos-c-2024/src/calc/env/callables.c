@@ -14,7 +14,7 @@ static JOS_calc_env_callable_t *create_node(
 
     if (!node)
         return NULL;
-    *node = (JOS_calc_env_callable_t){ .type=type, .body=body, .name=name, .next=NULL, .params=params };
+    *node = (JOS_calc_env_callable_t){ .type=type, .body=body, .name=strdup(name), .next=NULL, .params=params };
     return node;
 }
 
@@ -65,5 +65,6 @@ void destroy_callables(JOS_calc_env_callable_t **callables)
     for (JOS_calc_env_callable_t *tmp = *callables, *next; tmp; tmp = next) {
         next = tmp->next;
         destroy_callable(tmp);
+        free(tmp);
     }
 }

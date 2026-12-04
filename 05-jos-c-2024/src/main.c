@@ -24,6 +24,10 @@
 int main(int ac, const char **av)
 {
     setup_global();
+    if (ac > 1 && !freopen(av[1], "r", stdin)) {
+        perror(av[1]);
+        return 1;
+    }
     // return launch_compiler(ac, av);
     return launch_interpreter();
 }
