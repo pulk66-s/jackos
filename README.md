@@ -27,9 +27,9 @@ cross toolchain (`CROSS ?= i686-elf-` in every Makefile).
 
 ## Try it in a browser
 
-<https://jackos.148-113-46-233.sslip.io> boots the BIOS generations in an x86 emulator
-([v86](https://github.com/copy/v86)). To rebuild it: `./jackos test && web/build.sh`, then host
-`web/dist` with any static web server (`web/nginx.conf` is the one in use).
+The BIOS generations also boot in an x86 emulator ([v86](https://github.com/copy/v86)).
+Build the page with `./jackos test && web/build.sh`, then host `web/dist` with any static web
+server (`web/nginx.conf` is an example), or locally: `python3 -m http.server -d web/dist`.
 
 ## Timeline
 
