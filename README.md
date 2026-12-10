@@ -25,6 +25,12 @@ GRUB, gnu-efi, OVMF and QEMU):
 Each folder also works on its own with `make` / `make run` / `make clean` if you have a
 cross toolchain (`CROSS ?= i686-elf-` in every Makefile).
 
+## Try it in a browser
+
+<https://jackos.148-113-46-233.sslip.io> boots the BIOS generations in an x86 emulator
+([v86](https://github.com/copy/v86)). To rebuild it: `./jackos test && web/build.sh`, then host
+`web/dist` with any static web server (`web/nginx.conf` is the one in use).
+
 ## Timeline
 
 | Folder | Period | Boot / arch | Language | Highlights | Commits |

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JackOS: boot my hobby operating systems in your browser</title>
+<style>
+:root{--bg:#f4f3ef;--fg:#1c1d1a;--dim:#62645c;--line:#d5d4cb;--sel:#e4e7da;--acc:#3c6420}
+@media(prefers-color-scheme:dark){:root{--bg:#181a17;--fg:#e8e8e1;--dim:#a0a397;--line:#363a32;--sel:#293022;--acc:#a5d279}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:30px;padding-bottom:20px}
+h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;max-width:68ch;color:var(--dim)}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:28px;align-items:start}
+nav{border-top:1px solid var(--line)}
+nav button{display:grid;grid-template-columns:44px 1fr;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 8px;color:inherit;font:inherit;cursor:pointer}
+nav button:hover{background:var(--sel)}
+nav button[aria-current=true]{background:var(--sel);color:var(--acc);font-weight:600}
+nav span{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:400}
+button:focus-visible,input:focus-visible,#screen:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2{margin:0;font-size:1.3rem}
+#desc{margin:4px 0 14px;max-width:70ch}
+#stage{background:#000;min-height:430px;display:flex;align-items:center;justify-content:safe center;overflow:auto;border-radius:4px}
+#screen canvas{max-width:100%;height:auto!important}
+#screen{line-height:14px}
+#screen>div{white-space:pre;font:14px/14px ui-monospace,Menlo,Consolas,monospace;color:#ccc}
+#stage img{max-width:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.bar button,.bar input{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit}
+.bar button{cursor:pointer}.bar button:hover{background:var(--sel)}
+.bar input{flex:1;min-width:150px}
+#status{color:var(--dim);font-size:.92rem}
+#serialbox pre{margin:0;background:#000;color:#ccc;padding:10px;max-height:190px;overflow:auto;border-radius:4px;font-size:13px;white-space:pre-wrap}
+#serialbox h3{font-size:.95rem;margin:14px 0 6px}
+footer{padding-top:30px;padding-bottom:36px;color:var(--dim);font-size:.9rem}
+a{color:var(--acc)}[hidden]{display:none!important}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}nav{display:flex;overflow-x:auto;border:0;order:0}nav button{display:block;width:auto;flex:none;border:1px solid var(--line);margin-right:6px;border-radius:4px}nav span{display:block}#stage{min-height:300px;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+<h1>JackOS</h1>
+<p>Hobby x86 operating systems by Hugo Marrassé, 2022 to 2026. Each one restarts from zero to learn a different layer. Pick one: it boots here, from its real disk image, in an emulated PC.</p>
+</header>
+<main>
+<nav aria-label="Generations"></nav>
+<section>
+<h2 id="name"></h2>
+<p id="desc"></p>
+<div id="stage"><div id="screen" tabindex="0" aria-label="Emulated screen"><div></div><canvas hidden></canvas></div><img id="shot" alt="" hidden></div>
+<div class="bar"><span id="status" role="status"></span></div>
+<form class="bar" id="typing"><input id="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Text to send" placeholder="Type a command, press Enter"><button>Send</button><span id="try"></span><button type="button" id="restart">Restart</button></form>
+<div id="serialbox" hidden><h3>Serial port (COM1)</h3><pre id="serial"></pre></div>
+</section>
+</main>
+<footer>Runs entirely in your browser with <a href="https://github.com/copy/v86">v86</a> (<a href="v86/LICENSE">BSD-2-Clause</a>) and SeaBIOS. Generation 05 is a language interpreter for Linux, not a kernel, so it is not listed.</footer>
+<script src="v86/libv86.js"></script>
+<script>
+const G=[
+["01","JackOS","2022","01.iso","cd","GRUB-booted kernel with a VESA graphical shell, mouse, keyboard and an in-memory file tree. Team project.",["mkdir docs","ls","pwd"]],
+["02","JackOS v2","2022","02.img","hd","First hand-written boot sector. Loads its kernel over ATA, switches to protected mode and prints a greeting. It takes no input.",[]],
+["03-cpp","Lab: C++ kernel","2023","03-cpp.iso","cd","Freestanding C++ kernel: prints its init steps, then the scancode of every key you press.",["a"]],
+["03-mitc","Lab: MIT 6.828 style","2023","03-mitc.img","hd","Kernel following MIT's 6.828 course: paging, higher half, and a monitor driven over the serial port.",["help","nvram"],1],
+["03-minixc","Lab: two-stage loader","2023","03-minixc.img","hd","Two-stage bootloader that loads an ELF kernel and stops at a prompt. No commands are registered.",[]],
+["03-temple","Lab: FAT32 shell","2024","03-temple.img","hd","Shell reading a FAT32 volume through an ATA PIO driver.",["ls","clear"]],
+["04","Multiboot2 stub","2024","04.iso","cd","Multiboot2 entry that prints OK. The Rust kernel planned behind it was never linked.",[]],
+["06","GNU as boot sector","2024","06.img","hd","Boot sector in AT&T syntax that reaches 32-bit mode, then waits: the kernel loader is empty.",[]],
+["07","Interrupts and keyboard","2024","07.img","hd","Own boot sector, IDT, PIC, 50 Hz timer and PS/2 keyboard. Typed keys are echoed.",["y"]],
+["08","MyOS","2025","08.img","hd","Drivers and libc built as static libraries, with a small shell.",["hello"]],
+["09","NewOS","2025","09.img","hd","Two-stage BIOS loader that checks the kernel ELF, loads its segments and jumps to it.",[]],
+["10","UEFI OS","2026",null,null,"UEFI loader and 64-bit higher-half kernel drawing on the framebuffer. This emulator has no UEFI or 64-bit mode, so this is a screenshot from QEMU.",[]]
+];
+const $=i=>document.getElementById(i),nav=document.querySelector("nav");
+let emu=null,cur=null,seq=0;
+for(const g of G){const b=document.createElement("button");b.innerHTML=`<span>${g[0].slice(0,2)}</span><div>${g[1]} <span>${g[2]}</span></div>`;b.onclick=()=>{location.hash=g[0]};b.dataset.id=g[0];nav.append(b)}
+function send(t){if(!emu)return;if(cur[7])emu.serial0_send(t+"\r");else emu.keyboard_send_text(t.length>1?t+"\n":t,40)}
+async function boot(id){
+  const my=++seq,g=G.find(x=>x[0]===id)||G[0];cur=g;
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===g[0]));
+  $("name").textContent=`${g[1]} (${g[2]})`;$("desc").textContent=g[5];
+  const old=emu;emu=null;window.emu=null;if(old)await old.destroy();
+  if(my!==seq)return;
+  const live=!!g[3];
+  $("screen").innerHTML='<div></div><canvas style="display:none"></canvas>';
+  $("screen").hidden=!live;$("shot").hidden=live;$("typing").hidden=!live;$("serialbox").hidden=!g[7];$("serial").textContent="";
+  if(!live){$("shot").src=`shots/${g[0]}.png`;$("shot").alt=g[5];$("status").textContent="Screenshot";return}
+  $("try").replaceChildren(...g[6].map(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.style.marginRight="6px";b.onclick=()=>send(t);return b}));
+  $("status").textContent="Loading…";
+  const o={wasm_path:"v86/v86.wasm",bios:{url:"v86/seabios.bin"},vga_bios:{url:"v86/vgabios.bin"},memory_size:128<<20,vga_memory_size:8<<20,screen_container:$("screen"),autostart:true,boot_order:g[4]==="cd"?0x123:0x132};
+  o[g[4]==="cd"?"cdrom":"hda"]={url:"images/"+g[3]};
+  const e=emu=window.emu=new V86(o);
+  e.add_listener("download-progress",p=>{if(e===emu&&p.total)$("status").textContent=`Loading ${p.file_name.split("/").pop()}: ${Math.round(p.loaded/p.total*100)}%`});
+  e.add_listener("download-error",()=>{if(e===emu)$("status").textContent="A file failed to load. Press Restart to try again."});
+  e.add_listener("emulator-started",()=>{if(e===emu)$("status").textContent="Running. Click the screen to type directly (US key positions), or use the box below."});
+  e.add_listener("serial0-output-byte",c=>{if(e===emu&&g[7]&&c!==13){const s=$("serial");s.textContent=(s.textContent+String.fromCharCode(c)).slice(-8000);s.scrollTop=1e6}});
+}
+// v86 listens on window and swallows keys: only let it see them when the screen has focus,
+// so Tab, the text box and the buttons keep working.
+for(const t of ["keydown","keyup","keypress"])document.addEventListener(t,e=>{if(!$("screen").contains(document.activeElement))e.stopPropagation()});
+$("stage").onclick=()=>$("screen").focus();
+$("typing").onsubmit=e=>{e.preventDefault();send($("text").value);$("text").value=""};
+$("restart").onclick=()=>boot(cur[0]);
+onhashchange=()=>boot(location.hash.slice(1));
+boot(location.hash.slice(1)||"01");
+</script>
+</body>
+</html>
