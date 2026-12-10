@@ -22,16 +22,27 @@ _start:
     or al, 2
     out 0x92, al
 
-    ; Remap the master PIC
-    mov al, 00010001b
-    out 0x20, al ; Tell master PIC
+    ; Remap both PICs: IRQ 0-7 to 0x20-0x27, IRQ 8-15 to 0x28-0x2F.
+    ; The slave must move too, or the disk interrupt (IRQ 14) lands on a
+    ; vector that has no IDT entry and raises a general protection fault.
+    mov al, 00010001b ; ICW1: start init, ICW4 needed
+    out 0x20, al
+    out 0xA0, al
 
-    mov al, 0x20 ; Interrupt 0x20 is where master ISR should start
+    mov al, 0x20 ; ICW2: vector offsets
     out 0x21, al
+    mov al, 0x28
+    out 0xA1, al
 
-    mov al, 00000001b
+    mov al, 00000100b ; ICW3: slave on IRQ 2
     out 0x21, al
-    ; End remap of the master PIC
+    mov al, 2
+    out 0xA1, al
+
+    mov al, 00000001b ; ICW4: 8086 mode
+    out 0x21, al
+    out 0xA1, al
+    ; End remap of the PICs
 
     call kernel_main
 
